@@ -47,24 +47,38 @@ Rectangle {
             StyledSlider {
                 id: slider
 
+                property real pendingVolume: value / 100
+
                 width: parent.width
+                value: pressed ? value : (root.sink?.audio?.volume ?? 0) * 100
+
+                Timer {
+                    id: volumeUpdateTimer
+                    interval: 30
+                    repeat: true
+                    running: slider.pressed
+
+                    onTriggered: {
+                        if (root.sink?.audio)
+                            root.sink.audio.volume = slider.value / 100;
+                    }
+                }
 
                 PwObjectTracker {
                     objects: [root.sink]
                 }
 
-                Connections {
-                    target: root.sink?.audio ?? null
-                    function onVolumeChanged() {
-                        if (!slider.pressed)
-                            slider.value = (root.sink?.audio?.volume ?? 0) * 100;
-                    }
+                onMoved: {
+                    pendingVolume = value / 100;
                 }
 
-                onMoved: {
-                    if (!root.sink?.audio)
-                        return;
-                    root.sink.audio.volume = value / 100;
+                onPressedChanged: {
+                    if (!pressed) {
+                        volumeUpdateTimer.stop();
+
+                        if (root.sink?.audio)
+                            root.sink.audio.volume = value / 100;
+                    }
                 }
 
                 WheelHandler {

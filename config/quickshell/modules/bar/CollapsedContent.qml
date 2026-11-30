@@ -6,47 +6,59 @@ import Quickshell
 import qs.config
 import qs.components
 import qs.modules.components
+import qs.services
 
-RowLayout {
+Item {
     id: root
-    spacing: 0
 
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
-    }
+    property bool osdActive: OsdService.visible
 
-    property int hours: clock.date.getHours()
-    property int minutes: clock.date.getMinutes()
+    implicitWidth: 120
+    implicitHeight: 30
 
-    RollingDigit {
-        value: Math.floor(root.hours / 10 % 10)
-        font.family: Config.fontFamilyMono
-        font.bold: true
-    }
+    RowLayout {
+        id: digitalClock
+        anchors.centerIn: parent
+        visible: !osdActive
+        spacing: 0
 
-    RollingDigit {
-        value: root.hours % 10
-        font.family: Config.fontFamilyMono
-        font.bold: true
-    }
+        SystemClock {
+            id: clock
+            precision: SystemClock.Minutes
+        }
 
-    StyledText {
-        text: ":"
-        font.family: Config.fontFamilyMono
-        font.bold: true
-        rightPadding: -2
-    }
+        property int hours: clock.date.getHours()
+        property int minutes: clock.date.getMinutes()
 
-    RollingDigit {
-        value: Math.floor(root.minutes / 10 % 10)
-        font.family: Config.fontFamilyMono
-        font.bold: true
-    }
+        RollingDigit {
+            value: Math.floor(root.hours / 10 % 10)
+            font.family: Config.fontFamilyMono
+            font.bold: true
+        }
 
-    RollingDigit {
-        value: root.minutes % 10
-        font.family: Config.fontFamilyMono
-        font.bold: true
+        RollingDigit {
+            value: digitalClock.hours % 10
+            font.family: Config.fontFamilyMono
+            font.bold: true
+        }
+
+        StyledText {
+            text: ":"
+            font.family: Config.fontFamilyMono
+            font.bold: true
+            rightPadding: -2
+        }
+
+        RollingDigit {
+            value: Math.floor(root.minutes / 10 % 10)
+            font.family: Config.fontFamilyMono
+            font.bold: true
+        }
+
+        RollingDigit {
+            value: digitalClock.minutes % 10
+            font.family: Config.fontFamilyMono
+            font.bold: true
+        }
     }
 }

@@ -43,10 +43,10 @@ hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("hyprshutdown"))
 ---- Applications ----
 ----------------------
 
-hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
-hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("kitty --class float -e dooit"))
-hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("kitty --class float -e clipse"))
-hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("kitty --class float -e paper-tui"))
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty --single-instance"))
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("kitty --single-instance --class float -e dooit"))
+hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("kitty --single-instance --class float -e clipse"))
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("kitty --single-instance --class float -e paper-tui"))
 
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 
@@ -177,13 +177,13 @@ hl.bind("SUPER + M", cycle_layout)
 ---------------
 
 -- stylua: ignore start
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume raise"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume lower"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%-"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { repeat_key = true, locked = true })
 
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("swayosd-client --playerctl next"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("swayosd-client --playerctl play-pause"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("swayosd-client --playerctl play-pause"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("swayosd-client --playerctl previous"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { repeat_key = true, locked = true })
 -- stylua: ignore end

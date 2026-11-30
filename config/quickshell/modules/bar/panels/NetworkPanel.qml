@@ -90,7 +90,7 @@ Item {
                 visible: root.wifiDeviceAvailable
                 padding: 0
                 checked: Networking.wifiEnabled
-                onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
+                onToggled: Networking.wifiEnabled = toggleSwitch.checked
             }
         }
 
@@ -118,7 +118,7 @@ Item {
 
                 ListView {
                     Layout.fillWidth: true
-                    implicitHeight: Math.min(contentHeight, 131)
+                    implicitHeight: Math.min(contentHeight ?? 0, 131)
                     spacing: Config.spacingXS
                     model: root.knownNetworks
                     clip: true
@@ -126,43 +126,43 @@ Item {
                     delegate: NetworkListItem {
                         property bool waitingForResult: false
                         onClicked: {
-                            if (network.stateChanging || waitingForResult)
+                            if (modelData.stateChanging || waitingForResult)
                                 return;
 
                             waitingForResult = true;
 
-                            network.connectedChanged.connect(onConnectedChanged);
-                            network.connectionFailed.connect(onConnectionFailed);
+                            modelData.connectedChanged.connect(onConnectedChanged);
+                            modelData.connectionFailed.connect(onConnectionFailed);
 
-                            if (network.connected)
-                                network.disconnect();
+                            if (modelData.connected)
+                                modelData.disconnect();
                             else
-                                network.connect();
+                                modelData.connect();
                         }
 
                         function disconnectNetworkSignals() {
-                            if (!network)
+                            if (!modelData)
                                 return;
 
                             waitingForResult = false;
 
-                            network.connectedChanged.disconnect(onConnectedChanged);
-                            network.connectionFailed.disconnect(onConnectionFailed);
+                            modelData.connectedChanged.disconnect(onConnectedChanged);
+                            modelData.connectionFailed.disconnect(onConnectionFailed);
                         }
 
                         function onConnectedChanged() {
-                            if (!network)
+                            if (!modelData)
                                 return;
                             disconnectNetworkSignals();
                         }
 
                         function onConnectionFailed(reason) {
-                            if (!network)
+                            if (!modelData)
                                 return;
                             disconnectNetworkSignals();
 
                             if (reason === ConnectionFailReason.NoSecrets) {
-                                pskDialog.open(network);
+                                pskDialog.open(modelData);
                             }
                         }
                     }
@@ -221,21 +221,21 @@ Item {
             ListView {
                 Layout.fillWidth: true
                 visible: root.scannerRequested || root.availableNetworks.length > 0
-                implicitHeight: contentHeight
+                implicitHeight: contentHeight ?? 0
                 spacing: Config.spacingXS
                 model: root.availableNetworks
 
                 delegate: NetworkListItem {
                     onClicked: {
-                        if (network.connected || network.stateChanging)
+                        if (modelData.connected || modelData.stateChanging)
                             return;
 
-                        if (root.requireSecret(network.security)) {
-                            pskDialog.open(network);
+                        if (root.requireSecret(modelData.security)) {
+                            pskDialog.open(modelData);
                             return;
                         }
 
-                        network.connect();
+                        modelData.connect();
                     }
                 }
             }
@@ -248,13 +248,12 @@ Item {
         property bool opened: false
         property var network: null
 
-        property bool _renderVisible: false
         property bool _failed: false
         property bool _connecting: network ? network.state === ConnectionState.Connecting : false
         property bool _validPsk: passwordField.text.length >= 8 && passwordField.text.length <= 63
 
         anchors.fill: parent
-        visible: _renderVisible
+        visible: opacity > 0
         opacity: opened ? 1 : 0
         z: 1000
 
@@ -389,21 +388,24 @@ Item {
             if (!targetNetwork)
                 return;
 
+            if (root.wifiDevice)
+                root.wifiDevice.networks.objectRemovedPre.disconnect(onNetworksChanged);
+
             network = targetNetwork;
 
             failedTimer.stop();
+            _failed = false;
             passwordField.clear();
-            passwordField.forceActiveFocus();
 
             if (root.wifiDevice)
                 root.wifiDevice.networks.objectRemovedPre.connect(onNetworksChanged);
 
-            _renderVisible = true;
             opened = true;
+            passwordField.forceActiveFocus();
         }
 
         function close() {
-            if (!opened && !_renderVisible)
+            if (!opened)
                 return;
 
             opened = false;
@@ -411,13 +413,14 @@ Item {
 
             if (root.wifiDevice)
                 root.wifiDevice.networks.objectRemovedPre.disconnect(onNetworksChanged);
-
-            fadeOutTimer.restart();
         }
 
         function connect(psk) {
             if (!network || _connecting || !_validPsk)
                 return;
+
+            _failed = false;
+            failedTimer.stop();
 
             disconnectNetworkSignals();
             network.connectedChanged.connect(onConnectedChanged);
@@ -472,14 +475,6 @@ Item {
 
             if (removed === network)
                 close();
-        }
-
-        Timer {
-            id: fadeOutTimer
-            interval: Config.animationFast
-            repeat: false
-            running: false
-            onTriggered: pskDialog._renderVisible = false
         }
 
         Behavior on opacity {

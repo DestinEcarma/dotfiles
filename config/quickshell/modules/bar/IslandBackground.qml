@@ -11,9 +11,6 @@ Item {
 
     property bool expanded: false
 
-    readonly property int collapsedWidth: 120
-    readonly property int collapsedHeight: 30
-
     implicitWidth: island.implicitWidth
     implicitHeight: island.implicitHeight
 
@@ -28,9 +25,9 @@ Item {
 
     Rectangle {
         id: island
-        implicitWidth: root.expanded ? expandedContent.implicitWidth + Config.spacingL * 2 : root.collapsedWidth
-        implicitHeight: root.expanded ? expandedContent.implicitHeight + Config.spacingL * 2 : root.collapsedHeight
-        radius: root.expanded ? Config.radiusL : height / 2
+        implicitWidth: root.expanded ? expandedContent.implicitWidth + Config.spacingL * 2 : (osdContent.visible ? osdContent.implicitWidth : collapsedContent.implicitWidth)
+        implicitHeight: root.expanded ? expandedContent.implicitHeight + Config.spacingL * 2 : (osdContent.visible ? osdContent.implicitHeight : collapsedContent.implicitHeight)
+        radius: root.expanded ? Config.radiusL : (osdContent.visible ? Config.radiusL : height / 2)
 
         clip: true
 
@@ -50,8 +47,11 @@ Item {
         }
 
         CollapsedContent {
-            anchors.centerIn: parent
-            visible: !root.expanded
+            id: collapsedContent
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            visible: !root.expanded && !osdContent.visible
             opacity: root.expanded ? 0 : 1
 
             Behavior on opacity {
@@ -67,7 +67,7 @@ Item {
             active: false
             anchors.fill: parent
             anchors.margins: Config.spacingL
-            visible: root.expanded
+            visible: opacity > 0
             opacity: root.expanded ? 1 : 0
 
             Behavior on opacity {
@@ -76,6 +76,12 @@ Item {
                     duration: Config.animationNormal
                 }
             }
+        }
+
+        OsdContent {
+            id: osdContent
+            anchors.centerIn: parent
+            visible: !root.expanded && OsdService.active
         }
 
         Behavior on implicitWidth {

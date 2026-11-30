@@ -24,6 +24,14 @@ Item {
         }
     }
 
+    Connections {
+        target: SystemTray.items
+        function onValuesChanged() {
+            if (root.selectedTrayItem && !SystemTray.items.values.includes(root.selectedTrayItem))
+                root.selectedTrayItem = null;
+        }
+    }
+
     implicitWidth: trayLoader.implicitWidth
     implicitHeight: trayLoader.implicitHeight
 
@@ -41,7 +49,7 @@ Item {
                 Rectangle {
                     id: tray
 
-                    readonly property int rawWidth: Math.max(Math[root.selectedTrayItem ? "max" : "min"](contentRow.implicitWidth, trayMenu.implicitWidth) + Config.spacingXS * 2, 30)
+                    readonly property int rawWidth: Math.max(30, (root.selectedTrayItem ? Math.max(contentRow.implicitWidth, trayMenu.implicitWidth) : contentRow.implicitWidth) + Config.spacingXS * 2)
 
                     implicitWidth: rawWidth
                     implicitHeight: root.selectedTrayItem ? 30 + trayMenu.implicitHeight : 30
@@ -50,7 +58,10 @@ Item {
                     clip: true
 
                     Item {
-                        implicitWidth: contentRow.implicitWidth
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        implicitWidth: contentRow.implicitWidth + Config.spacingXS * 2
                         implicitHeight: 30
 
                         RowLayout {
@@ -74,22 +85,42 @@ Item {
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
-                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
-                                        onClicked: event => {
-                                            if (event.button === Qt.LeftButton)
-                                                trayItem.modelData.activate();
-                                            else if (trayItem.modelData.hasMenu) {
+                                        function toggleMenu() {
+                                            if (root.selectedTrayItem === trayItem.modelData) {
+                                                FocusService.releaseFocus();
+                                                root.selectedTrayItem = null;
+                                            } else {
                                                 FocusService.requestFocus();
                                                 root.selectedTrayItem = trayItem.modelData;
-                                            } else
-                                                trayItem.modelData.secondaryActivate();
+                                            }
+                                        }
+
+                                        onClicked: event => {
+                                            const it = trayItem.modelData;
+
+                                            if (event.button === Qt.LeftButton) {
+                                                if (it.onlyMenu && it.hasMenu)
+                                                    toggleMenu();
+                                                else
+                                                    it.activate();
+                                            } else if (event.button === Qt.RightButton) {
+                                                if (it.hasMenu)
+                                                    toggleMenu();
+                                                else
+                                                    it.secondaryActivate();
+                                            } else {
+                                                it.secondaryActivate();
+                                            }
                                         }
                                     }
 
                                     Image {
                                         anchors.fill: parent
                                         source: trayItem.modelData.icon
+                                        sourceSize: Qt.size(width, height)
+                                        fillMode: Image.PreserveAspectFit
                                     }
                                 }
                             }
@@ -98,6 +129,10 @@ Item {
 
                     Item {
                         id: trayMenu
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.topMargin: 30
                         implicitWidth: 240
                         implicitHeight: menuColumn.implicitHeight + Config.spacingS
                         visible: root.selectedTrayItem !== null && root.selectedTrayItem.hasMenu
@@ -109,37 +144,33 @@ Item {
 
                         ColumnLayout {
                             id: menuColumn
-                            anchors.top: parent.top
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.margins: Config.spacingS
-                            anchors.topMargin: 30
+                            anchors.fill: parent
+                            anchors.leftMargin: Config.spacingS
+                            anchors.rightMargin: Config.spacingS
+                            anchors.bottomMargin: Config.spacingS
                             spacing: 0
 
                             Repeater {
                                 model: menuOpener.children
                                 delegate: ItemDelegate {
                                     id: menuItem
-
                                     required property QsMenuEntry modelData
-
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: modelData.isSeparator ? 1 : Config.fontSizeM + Config.spacingM
-
+                                    leftPadding: Config.spacingS
+                                    rightPadding: Config.spacingS
+                                    topPadding: 0
+                                    bottomPadding: 0
                                     enabled: modelData.enabled
 
                                     background: Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
                                         radius: Config.radiusXS
-                                        color: menuItem.modelData.isSeparator ? Colors.surfaceContainerHighest : menuItem.hovered ? Colors.surfaceContainerHighest : "transparent"
+                                        color: menuItem.modelData.isSeparator || menuItem.hovered ? Colors.surfaceContainerHighest : "transparent"
                                     }
 
                                     contentItem: RowLayout {
-                                        anchors.fill: parent
                                         spacing: Config.spacingS
-                                        anchors.leftMargin: Config.spacingS
-                                        anchors.rightMargin: Config.spacingS
+                                        visible: !menuItem.modelData.isSeparator
 
                                         Image {
                                             Layout.preferredWidth: 20
@@ -149,7 +180,6 @@ Item {
                                         }
 
                                         StyledText {
-                                            id: text
                                             Layout.fillWidth: true
                                             text: menuItem.modelData.text
                                             font.pixelSize: Config.fontSizeS
@@ -159,6 +189,9 @@ Item {
                                     }
 
                                     onClicked: {
+                                        // TODO: implement for sub-menus
+                                        if (modelData.hasChildren)
+                                            return;
                                         FocusService.releaseFocus();
                                         menuItem.modelData.triggered();
                                     }

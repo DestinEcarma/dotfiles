@@ -15,12 +15,10 @@ Item {
     readonly property var allDevices: Bluetooth.devices?.values ?? []
     readonly property var connectedDevices: allDevices.filter(device => device.connected)
     readonly property var pairedDevices: allDevices.filter(device => !device.connected && device.paired)
-    readonly property var scannedDevices: allDevices.filter(device => !device.paired)
+    readonly property var scannedDevices: allDevices.filter(device => !device.paired && device.name && device.name !== device.address)
 
     readonly property bool bluetoothAvailable: Bluetooth.defaultAdapter !== null
     readonly property bool discovering: Bluetooth.defaultAdapter?.discovering ?? false
-
-    property string _pairError: ""
 
     signal backRequested
 
@@ -83,7 +81,7 @@ Item {
         }
 
         ColumnLayout {
-            visible: root.bluetoothAvailable && Bluetooth.defaultAdapter.enabled
+            visible: Bluetooth.defaultAdapter?.enabled ?? false
             spacing: Config.spacingM
 
             ColumnLayout {
@@ -98,7 +96,7 @@ Item {
 
                 ListView {
                     Layout.fillWidth: true
-                    implicitHeight: Math.min(contentHeight, 131)
+                    implicitHeight: Math.min(contentHeight ?? 0, 131)
                     spacing: Config.spacingXS
                     model: root.connectedDevices
                     clip: true
@@ -123,7 +121,7 @@ Item {
 
                 ListView {
                     Layout.fillWidth: true
-                    implicitHeight: Math.min(contentHeight, 131)
+                    implicitHeight: Math.min(contentHeight ?? 0, 131)
                     spacing: Config.spacingXS
                     model: root.pairedDevices
                     clip: true
@@ -183,20 +181,6 @@ Item {
                 opacity: 0.5
             }
 
-            StyledText {
-                visible: root._pairError !== ""
-                text: root._pairError
-                font.pixelSize: Config.fontSizeS
-                opacity: 0.75
-                color: Colors.error
-
-                Timer {
-                    interval: 5000
-                    running: root._pairError !== ""
-                    onTriggered: root._pairError = ""
-                }
-            }
-
             ListView {
                 visible: root.discovering || root.scannedDevices.length > 0
                 Layout.fillWidth: true
@@ -207,7 +191,7 @@ Item {
 
                 delegate: BluetoothListItem {
                     onClicked: {
-                        if (modelData.pairing || busy)
+                        if (modelData.pairing)
                             return;
 
                         modelData.pair();

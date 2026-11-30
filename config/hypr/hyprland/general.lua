@@ -14,6 +14,7 @@ hl.config({
 		no_focus_fallback = true,
 		allow_tearing = true,
 		snap = { enabled = true },
+		layout = "dwindle",
 	},
 	decoration = {
 		rounding = 5,

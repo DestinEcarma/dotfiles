@@ -32,6 +32,10 @@ Slider {
             }
 
             Rectangle {
+                id: slider
+
+                property bool animation: false
+
                 width: Math.max(parent.radius * 2, root.visualPosition * (parent.width - handle.width) + handle.width)
                 height: parent.height
                 radius: parent.radius
