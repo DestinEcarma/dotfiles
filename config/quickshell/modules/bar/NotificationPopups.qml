@@ -94,7 +94,7 @@ ColumnLayout {
 
                     ClippingRectangle {
                         anchors.fill: parent
-                        radius: 8
+                        radius: Config.radiusXS
                         color: "transparent"
                         visible: popup.hasImage
 
@@ -108,7 +108,7 @@ ColumnLayout {
                     }
 
                     Image {
-                        anchors.centerIn: parent
+                        anchors.fill: parent
                         visible: !popup.hasImage && popup.modelData.appIcon !== ""
                         source: visible ? Quickshell.iconPath(popup.modelData.appIcon) : ""
                         sourceSize: Qt.size(width, height)
