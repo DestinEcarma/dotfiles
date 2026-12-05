@@ -1,96 +1,126 @@
 #!/usr/bin/env bash
+
 set -euo pipefail
 
-# Directory where this script lives
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET_DIR="$HOME/.dotfiles"
+# ------------------------------
+# Directories
+# ------------------------------
 
-if [ "$SCRIPT_DIR" != "$TARGET_DIR" ]; then
-	echo "SCRIPT_DIR ($SCRIPT_DIR) is not the expected directory ($TARGET_DIR). Exiting..."
-	exit 1
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+TARGET_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
+TARGET_DIR="$(cd "$TARGET_DIR" 2>/dev/null && pwd -P || echo "$TARGET_DIR")"
+
+if [[ "$SCRIPT_DIR" != "$TARGET_DIR" ]]; then
+    echo "Script is in $SCRIPT_DIR but expected $TARGET_DIR. Exiting..." >&2
+    exit 1
 fi
 
-# Function to prompt for yes/no (default: yes)
+# ------------------------------
+# Utilities
+# ------------------------------
+
+ASSUME_YES=0
+[[ "${1:-}" == "-y" || "${1:-}" == "--yes" ]] && ASSUME_YES=1
+
+TIMESTAMP="$(date +%Y%m%d%H%M%S)"
+
 prompt_yes_no() {
-	local prompt="$1"
-	local default="${2:-Y}"
-	local approval
+    local prompt="$1" default="${2:-Y}" reply
 
-	# Normalize default to y/n
-	[[ "$default" =~ [Yy] ]] && local default_char="Y" || local default_char="N"
+    if ((ASSUME_YES)); then
+        return 0
+    fi
 
-	while true; do
-		# Show prompt with [Y/n] or [y/N] depending on default
-		if [[ "$default_char" == "Y" ]]; then
-			read -r -p "$prompt [Y/n] " approval
-			approval="${approval:-Y}"
-		else
-			read -r -p "$prompt [y/N] " approval
-			approval="${approval:-N}"
-		fi
+    # No terminal available: fall back to the default instead of hanging
+    if [[ ! -t 0 ]]; then
+        [[ "$default" =~ ^[Yy] ]]
+        return
+    fi
 
-		case "$approval" in
-			[Yy]|[Yy][Ee][Ss])
-				return 0
-				;;
-			[Nn]|[Nn][Oo])
-				return 1
-				;;
-			*)
-				echo "Please answer yes or no."
-				;;
-		esac
-	done
+    local hint="[Y/n]"
+    [[ "$default" =~ ^[Nn] ]] && hint="[y/N]"
+
+    while true; do
+        read -r -p "$prompt $hint " reply
+        reply="${reply:-$default}"
+        case "$reply" in
+        [Yy] | [Yy][Ee][Ss]) return 0 ;;
+        [Nn] | [Nn][Oo]) return 1 ;;
+        *) echo "Please answer yes or no." ;;
+        esac
+    done
 }
 
-# Zshrc home path
-HOME_ZSHRC="$HOME/.zshrc"
+# link_item <source> <target>
+link_item() {
+    local src="$1" dest="$2"
 
-# Source config directory
+    if [[ ! -e "$src" ]]; then
+        echo "Source $src not found. Skipping."
+        return 0
+    fi
+
+    # Already correctly linked: nothing to do
+    if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+        echo "Already linked: $dest"
+        return 0
+    fi
+
+    if [[ -e "$dest" || -L "$dest" ]]; then
+        if prompt_yes_no "$dest already exists. Back up and replace?"; then
+            local backup="$dest.bak.$TIMESTAMP"
+            mv "$dest" "$backup"
+            echo "Backed up to $backup"
+        else
+            echo "Skipping $dest"
+            return 0
+        fi
+    fi
+
+    mkdir -p "$(dirname "$dest")"
+    ln -sfn "$src" "$dest"
+    echo "Linked $dest -> $src"
+}
+
+# ------------------------------
+# Symlink
+# ------------------------------
+
+# .zshrc
+echo "==> Symlinking .zshrc file to $HOME"
+link_item "$SCRIPT_DIR/zsh/.zshrc" "$HOME/.zshrc"
+
+# config/* -> ~/.config/*
 CONFIG_SRC="$SCRIPT_DIR/config"
+IGNORE_LIST=(".gitignore" "README.md")
 
-# Symlink .zshrc
-ZSHRC="$SCRIPT_DIR/zsh/.zshrc"
+is_ignored() {
+    local name="$1" ignored
+    for ignored in "${IGNORE_LIST[@]}"; do
+        [[ "$name" == "$ignored" ]] && return 0
+    done
+    return 1
+}
 
-if [ -e "$ZSHRC" ]; then
-	if [ -e "$HOME_ZSHRC" ] || [ -L "$HOME_ZSHRC" ]; then
-		if prompt_yes_no "A .zshrc already exists at $HOME_ZSHRC. Overwrite?"; then
-			rm -rf "$HOME_ZSHRC"
-			ln -s "$ZSHRC" "$HOME_ZSHRC"
-		else
-			echo "Skipping .zshrc symlink."
-		fi
-	else
-		ln -s "$ZSHRC" "$HOME_ZSHRC"
-	fi
+if [[ -d "$CONFIG_SRC" ]]; then
+    echo "==> Symlinking contents of $CONFIG_SRC into $HOME/.config"
+    mkdir -p "$HOME/.config"
+
+    shopt -s nullglob dotglob
+    for item in "$CONFIG_SRC"/*; do
+        base="$(basename "$item")"
+
+        if is_ignored "$base"; then
+            continue
+        fi
+
+        link_item "$item" "$HOME/.config/$base"
+    done
+    shopt -u nullglob dotglob
 else
-	echo "No .zshrc found at $(dirname "$ZSHRC"). Skipping."
+    echo "Config directory not found at $CONFIG_SRC. Nothing to symlink."
 fi
 
-
-# Symlink contents of config/ into home
-if [ -d "$CONFIG_SRC" ]; then
-	echo "Symlinking contents of $CONFIG_SRC into $HOME"
-
-	for item in "$CONFIG_SRC"/*; do
-		[ -e "$item" ] || continue
-		base="$(basename "$item")"
-		target="$HOME/.config/$base"
-
-	# If target exists, remove it (file, dir, or symlink)
-	if [ -e "$target" ] || [ -L "$target" ]; then
-		if prompt_yes_no "$target already exists. Overwrite?"; then
-			rm -rf "$target"
-		else
-			echo "Skipping $target"
-			continue
-		fi
-	fi
-
-	ln -s "$item" "$target"
-done
-else
-	echo "Config directory not found at $CONFIG_SRC. Nothing to symlink."
-fi
-
-echo "Bootstrap complete."
+echo "================================"
+echo " Bootstrap complete!"
+echo "================================"

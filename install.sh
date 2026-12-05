@@ -2,84 +2,86 @@
 
 set -euo pipefail
 
+die() {
+    echo "Error: $*" >&2; exit 1
+}
+
+ASSUME_YES=0
+[[ "${1:-}" == "-y" || "${1:-}" == "--yes" ]] && ASSUME_YES=1
+
 # ------------------------------
-# Configuration
+# Check environment
 # ------------------------------
 
-ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
-DOTFILES_DIR="$HOME/.dotfiles/zsh"
+command -v pacman &>/dev/null || die "This installer requires an Arch-based system (pacman)."
+((EUID != 0)) || die "Run as a normal user, not root. sudo will be used when needed."
+command -v sudo &>/dev/null || die "sudo is required."
 
 # ------------------------------
-# Check dependencies
+# Packages
 # ------------------------------
 
-if ! command -v pacman &>/dev/null; then
-    echo "Error: This installer requires Arch Linux (pacman)."
+PACKAGES=(
+    # Shell & CLI tools
+    zsh git fzf bat eza ripgrep zoxide file chafa glow
+    man-db tldr neovim tmux fastfetch
+
+    # Audio / media
+    playerctl wireplumber
+
+    # Fonts
+    inter-font ttf-cascadia-code-nerd ttf-material-symbols-variable
+
+    # Desktop
+    kitty hyprland hyprpicker hyprshutdown hyprshot
+    quickshell matugen nautilus
+)
+
+# ------------------------------
+# Sync and verify availability
+# ------------------------------
+
+echo "==> Syncing package databases..."
+sudo pacman -Sy
+
+missing=()
+for pkg in "${PACKAGES[@]}"; do
+    pacman -Si "$pkg" &>/dev/null || missing+=("$pkg")
+done
+
+if ((${#missing[@]})); then
+    echo "These packages were not found in the enabled repos:" >&2
+    printf '  - %s\n' "${missing[@]}" >&2
+    echo "They may be AUR-only or misspelled. Install them with an AUR helper, or remove them from the list." >&2
     exit 1
 fi
 
 # ------------------------------
-# Install official packages
+# Install
 # ------------------------------
 
-echo "==> Installing official packages..."
-
-sudo pacman -S --needed --noconfirm \
-  zsh \
-    git \
-    fzf \
-    bat \
-    eza \
-    ripgrep \
-    zoxide \
-    coreutils \
-    file \
-    chafa \
-    glow \
-    man-db \
-    tldr \
-    which \
-    neovim \
-    playerctl \
-    wireplumber \
-    ttf-cascadia-code-nerd \
-    hyprland \
-    hyprpicker \
-    quickshell \
-    hyprshutdown \
-    hyprshot \
-    nautilus
-
-# ------------------------------
-# Install Zinit
-# ------------------------------
-
-if [[ ! -d "$ZINIT_HOME" ]]; then
-    echo "==> Installing Zinit..."
-
-    mkdir -p "$(dirname "$ZINIT_HOME")"
-
-    git clone https://github.com/zdharma-continuum/zinit.git \
-        "$ZINIT_HOME"
-else
-    echo "==> Zinit is already installed."
-fi
+echo "==> Upgrading system and installing packages..."
+pacman_args=(-Syu --needed)
+((ASSUME_YES)) && pacman_args+=(--noconfirm)
+sudo pacman "${pacman_args[@]}" "${PACKAGES[@]}"
 
 # ------------------------------
 # Set default shell
 # ------------------------------
 
-if [[ "$SHELL" != "$(command -v zsh)" ]]; then
-    echo "==> Setting Zsh as default shell..."
+zsh_path="$(command -v zsh)"
+current_shell="$(getent passwd "$USER" | cut -d: -f7)"
 
-    sudo chsh -s "$(command -v zsh)"
+if [[ "$current_shell" != "$zsh_path" ]]; then
+    echo "==> Setting Zsh as default shell for $USER..."
+    if grep -qx "$zsh_path" /etc/shells; then
+        chsh -s "$zsh_path"
+    else
+        echo "Warning: $zsh_path is not listed in /etc/shells. Skipping chsh." >&2
+    fi
 fi
-
-# ------------------------------
-# Done
-# ------------------------------
 
 echo "================================"
 echo " Installation complete!"
+echo " Log out and back in for the shell change to take effect."
 echo "================================"
-

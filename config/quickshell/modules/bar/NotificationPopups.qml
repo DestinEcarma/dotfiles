@@ -161,6 +161,7 @@ ColumnLayout {
                     }
 
                     StyledText {
+                        id: bodyText
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignLeft
                         text: popup.modelData.body
@@ -171,12 +172,16 @@ ColumnLayout {
                 }
 
                 HoverHandler {
+                    id: hoverHandler
                     cursorShape: popup.held ? Qt.ClosedHandCursor : Qt.PointingHandCursor
                 }
 
                 TapHandler {
                     id: tapHandler
-                    onTapped: popup.expanded = !popup.expanded
+                    onTapped: {
+                        if (bodyText.truncated)
+                            popup.expanded = !popup.expanded;
+                    }
                 }
 
                 DragHandler {
@@ -214,7 +219,7 @@ ColumnLayout {
                 }
 
                 Timer {
-                    running: !popup.expanded && !popup.held && !popup.closing
+                    running: !popup.expanded && !popup.held && !popup.closing && !hoverHandler.hovered
                     interval: popup.modelData.expireTimeout > 0 ? popup.modelData.expireTimeout : root.defaultTimeout
                     onTriggered: popup.closing = true
                 }

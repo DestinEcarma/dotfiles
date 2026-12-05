@@ -11,6 +11,7 @@ Shell:
 - [ ] Add clipboard launcher
 - [ ] Add notification center
 - [ ] Add wallpaper changer
+- [ ] Move launcher to island
 
 Optional:
 
