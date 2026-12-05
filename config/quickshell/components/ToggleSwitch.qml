@@ -2,66 +2,61 @@ import QtQuick
 import QtQuick.Controls
 
 import qs.config
+import qs.services
 
 Switch {
     id: control
-    checked: false
 
-    indicator: Item {
-        Rectangle {
-            id: switchBar
-            implicitWidth: 40
-            implicitHeight: 24
-            radius: height / 2
-            color: control.checked ? Colors.secondary : Colors.surfaceContainerHigh
+    Timer {
+        id: animationDelay
+        running: true
+        interval: 1000
+    }
 
-            MouseArea {
-                id: mouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                acceptedButtons: Qt.NoButton
-            }
+    indicator: StyledRect {
+        id: switchBar
+        implicitWidth: 40
+        implicitHeight: 24
+        radius: height / 2
+        color: control.checked ? Colors.secondary : Colors.surfaceContainerHigh
 
-            Rectangle {
-                x: control.checked ? parent.width - width - 2 : 2
-                anchors.verticalCenter: parent.verticalCenter
-                width: 20
-                height: 20
-                radius: 10
-                color: control.checked ? Colors.textOnSecondary : Colors.textOnSurface
+        StyledRect {
+            x: control.checked ? parent.width - width - 2 : 2
+            anchors.verticalCenter: parent.verticalCenter
+            width: 20
+            height: 20
+            radius: 10
+            color: control.checked ? Colors.textOnSecondary : Colors.textOnSurface
 
-                Behavior on x {
-                    enabled: !Config.gaming
-                    NumberAnimation {
-                        duration: Config.animationFast
-                    }
-                }
-
-                Behavior on color {
-                    enabled: !Config.gaming
-                    ColorAnimation {
-                        duration: Config.animationFast
-                    }
-                }
+            Behavior on x {
+                enabled: !GameMode.enabled && !animationDelay.running
+                Anim {}
             }
 
             Behavior on color {
-                enabled: !Config.gaming
-                ColorAnimation {
-                    duration: Config.animationFast
-                }
+                enabled: !GameMode.enabled && !animationDelay.running
+                CAnim {}
             }
         }
 
-        HoverShadow {
-            hovered: mouseArea.containsMouse
+        HoverHandler {
+            id: hoverHandler
+            cursorShape: Qt.PointingHandCursor
+        }
+
+        Shadow {
             anchors.fill: switchBar
             radius: switchBar.radius
+            enabled: hoverHandler.hovered
+        }
+
+        Behavior on color {
+            enabled: !GameMode.enabled && !animationDelay.running
+            CAnim {}
         }
     }
 
-    background: Rectangle {
+    background: StyledRect {
         implicitWidth: 40
         implicitHeight: 24
         radius: height / 2

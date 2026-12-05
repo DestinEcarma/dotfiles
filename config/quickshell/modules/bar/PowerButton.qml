@@ -4,37 +4,18 @@ import Quickshell
 
 import qs.config
 import qs.components
-import qs.modules.bar.powermenu
-import qs.modules.components
+import qs.services
+import qs.modules.bar.components
 
-Item {
+StyledRect {
     id: root
-
-    implicitWidth: 30
-    implicitHeight: 30
 
     property bool menuOpen: false
 
-    MouseArea {
-        id: mouseArea
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: powerMenuLoader.active = true
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 2
-        color: mouseArea.containsMouse ? Colors.surfaceContainerHighest : Colors.background
-
-        Behavior on color {
-            enabled: !Config.gaming
-            ColorAnimation {
-                duration: Config.animationFast
-            }
-        }
-    }
+    implicitWidth: implicitHeight
+    implicitHeight: Config.barHeight
+    radius: height / 2
+    color: hoverHandler.hovered ? Colors.surfaceContainerHighest : Colors.background
 
     IconText {
         id: icon
@@ -44,13 +25,15 @@ Item {
         font.pixelSize: Config.fontSizeL
         font.bold: true
         color: Colors.textOnSurface
+    }
 
-        Behavior on color {
-            enabled: !Config.gaming
-            ColorAnimation {
-                duration: Config.animationFast
-            }
-        }
+    HoverHandler {
+        id: hoverHandler
+        cursorShape: Qt.PointingHandCursor
+    }
+
+    TapHandler {
+        onTapped: powerMenuLoader.active = true
     }
 
     Shadow {

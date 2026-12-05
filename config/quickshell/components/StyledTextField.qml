@@ -8,7 +8,10 @@ TextField {
     font.pixelSize: Config.fontSizeM
     color: Colors.textOnBackground
     placeholderTextColor: Colors.textOnSurfaceVariant
-    background: null
     renderType: Text.NativeRendering
-    verticalAlignment: TextInput.AlignVCenter
+
+    leftPadding: Config.spacingM
+    rightPadding: Config.spacingM
+    topPadding: Config.spacingS
+    bottomPadding: Config.spacingS
 }

@@ -8,18 +8,7 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	match = {
-		class = "float",
-	},
+	match = { class = "float" },
 	float = true,
 	size = { 800, 600 },
-})
-
-hl.layer_rule({
-	match = {
-		namespace = "waybar|swaync-control-center|swaync-notification-window|rofi|logout_dialog",
-	},
-	blur = true,
-	dim_around = true,
-	ignore_alpha = 0,
 })

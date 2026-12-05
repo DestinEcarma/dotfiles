@@ -15,6 +15,7 @@ require("hyprland.execs")
 require("hyprland.general")
 require("hyprland.rules")
 require("hyprland.keybinds")
+require("hyprland.animations")
 
 if is_file_exists(HOME .. "/.config/hypr/custom") then
 	require("custom")

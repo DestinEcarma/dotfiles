@@ -1,39 +1,63 @@
 pragma Singleton
 
 import QtQuick
-
 import Quickshell
 import Quickshell.Io
 
 Singleton {
     id: root
 
-    readonly property bool available: brightnessProc.running && brightness > 0
-    property real brightness: 1.0
+    readonly property string deviceClass: "backlight"
 
-    function setBrightness(value) {
-        if (!available)
-            return;
-        brightness = Math.max(0, Math.min(1, value));
-        setProc.command = ["brightnessctl", "set", `${Math.round(brightness * 100)}%`];
-        setProc.running = true;
+    property bool available: false
+    property int percent: 0
+    property int currentValue: 0
+    property int maxValue: 0
+
+    function refresh() {
+        currentProc.exec(["brightnessctl", "-c", root.deviceClass, "get"]);
+        maxProc.exec(["brightnessctl", "-c", root.deviceClass, "max"]);
     }
 
-    function stepBrightness(delta) {
-        if (!available)
+    function setPercent(value) {
+        if (!root.available)
             return;
-        setBrightness(brightness + delta);
+
+        const clamped = Math.round(Math.max(0, Math.min(100, value)));
+        root.percent = clamped;
+
+        setProc.exec(["brightnessctl", "-c", root.deviceClass, "set", `${clamped}%`]);
     }
 
-    Process {
-        id: brightnessProc
-        command: ["brightnessctl", "g"]
-        running: true
-        stdout: SplitParser {
-            onRead: data => {
-                const max = parseInt(data.trim()) || 1;
-                root.brightness = max > 0 ? 1.0 : 0.0;
+    function updatePercent() {
+        if (root.maxValue > 0)
+            root.percent = Math.round((root.currentValue / root.maxValue) * 100);
+    }
+
+    property Process currentProc: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.currentValue = parseInt(text.trim()) || 0;
+                root.updatePercent();
             }
         }
     }
+
+    property Process maxProc: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.maxValue = parseInt(text.trim()) || 0;
+                root.available = root.maxValue > 0;
+                root.updatePercent();
+            }
+        }
+    }
+
+    property Process setProc: Process {
+        stdout: StdioCollector {
+            onStreamFinished: root.refresh()
+        }
+    }
+
+    Component.onCompleted: root.refresh()
 }

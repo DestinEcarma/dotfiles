@@ -22,7 +22,7 @@ return {
 ██████  █████████████████████ ████ █████ █████ ████ ██████]],
 				},
 				sections = {
-					{ section = "terminal", cmd = "tty-clock -t -c", height = 11, padding = 1 },
+					{ section = "terminal", cmd = "exec tty-clock -t -c", height = 11, padding = 1 },
 					-- { section = "header" },
 					{ section = "keys", padding = 2, gap = 1 },
 					{

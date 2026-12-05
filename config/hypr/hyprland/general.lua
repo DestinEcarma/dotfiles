@@ -7,9 +7,14 @@ hl.monitor({
 
 hl.config({
 	general = {
-		border_size = 2,
+		border_size = 0,
 		gaps_in = 5,
-		gaps_out = 10,
+		gaps_out = {
+            top = 50,
+            right = 10,
+            bottom = 10,
+            left = 10
+        },
 		resize_on_border = true,
 		no_focus_fallback = true,
 		allow_tearing = true,
@@ -17,7 +22,7 @@ hl.config({
 		layout = "dwindle",
 	},
 	decoration = {
-		rounding = 5,
+		rounding = 15,
 		active_opacity = 0.9,
 		inactive_opacity = 0.9,
 		dim_inactive = true,
@@ -26,13 +31,15 @@ hl.config({
 		blur = {
 			size = 15,
 			passes = 2,
+            ignore_opacity = true,
 		},
 		shadow = {
-			range = 20,
-			offset = { 0, 2 },
-			render_power = 4,
-			color = "rgba(00000020)",
-		},
+            enabled = true,
+            range = 8,
+            offset = { 0, 4 },
+            render_power = 4,
+            color = "rgba(000000A0)",
+        },
 	},
 	misc = {
 		disable_hyprland_logo = true,

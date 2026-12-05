@@ -1,226 +1,182 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 
-import Quickshell
 import Quickshell.Services.SystemTray
 
 import qs.config
 import qs.components
 import qs.services
+import qs.modules.bar.components
 
-Item {
+Loader {
     id: root
 
+    readonly property int iconSize: Config.barHeight - Config.spacingXS * 2
+
+    property int maxMenuHeight: 320
+
     readonly property bool hasTrayItems: SystemTray.items.values.length > 0
+
     property SystemTrayItem selectedTrayItem: null
+    readonly property bool menuOpen: selectedTrayItem !== null && selectedTrayItem.hasMenu
 
-    Connections {
-        target: FocusService.grab
+    active: hasTrayItems
 
-        function onActiveChanged() {
-            if (!FocusService.grab.active)
-                root.selectedTrayItem = null;
-        }
+    function toggleMenu(item) {
+        selectedTrayItem = selectedTrayItem === item ? null : item;
     }
 
-    Connections {
-        target: SystemTray.items
-        function onValuesChanged() {
-            if (root.selectedTrayItem && !SystemTray.items.values.includes(root.selectedTrayItem))
-                root.selectedTrayItem = null;
-        }
+    onHasTrayItemsChanged: {
+        if (!hasTrayItems)
+            selectedTrayItem = null;
     }
 
-    implicitWidth: trayLoader.implicitWidth
-    implicitHeight: trayLoader.implicitHeight
+    sourceComponent: StyledRect {
+        id: tray
 
-    Loader {
-        id: trayLoader
+        readonly property real menuHeight: Math.min(menuList.implicitHeight, root.maxMenuHeight)
 
-        active: root.hasTrayItems
-        asynchronous: true
+        readonly property real targetWidth: Math.max(Config.barHeight, Math.max(contentRow.implicitWidth, root.menuOpen ? menuView.implicitWidth : 0) + Config.spacingXS * 2)
+        readonly property real targetHeight: Config.barHeight + (root.menuOpen ? tray.menuHeight + Config.spacingS : 0)
 
-        sourceComponent: Component {
-            Item {
-                implicitWidth: tray.implicitWidth
-                implicitHeight: tray.implicitHeight
+        property bool growingW: true
+        property bool growingH: true
 
-                Rectangle {
-                    id: tray
+        onTargetWidthChanged: {
+            growingW = targetWidth > implicitWidth;
+            implicitWidth = targetWidth;
+        }
 
-                    readonly property int rawWidth: Math.max(30, (root.selectedTrayItem ? Math.max(contentRow.implicitWidth, trayMenu.implicitWidth) : contentRow.implicitWidth) + Config.spacingXS * 2)
+        onTargetHeightChanged: {
+            growingH = targetHeight > implicitHeight;
+            implicitHeight = targetHeight;
+        }
 
-                    implicitWidth: rawWidth
-                    implicitHeight: root.selectedTrayItem ? 30 + trayMenu.implicitHeight : 30
-                    radius: 15
-                    color: Colors.background
-                    clip: true
+        implicitWidth: targetWidth
+        implicitHeight: targetHeight
+        radius: Config.barHeight / 2
 
-                    Item {
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        implicitWidth: contentRow.implicitWidth + Config.spacingXS * 2
-                        implicitHeight: 30
+        Row {
+            id: contentRow
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.margins: Config.spacingXS
+            spacing: Config.spacingS
 
-                        RowLayout {
-                            id: contentRow
+            Repeater {
+                model: SystemTray.items
 
-                            anchors.fill: parent
-                            anchors.margins: Config.spacingXS
-                            spacing: Config.spacingS
+                delegate: Item {
+                    id: trayItem
 
-                            Repeater {
-                                model: SystemTray.items
+                    required property SystemTrayItem modelData
 
-                                delegate: Item {
-                                    id: trayItem
+                    readonly property bool selected: root.selectedTrayItem === modelData
 
-                                    required property SystemTrayItem modelData
+                    implicitWidth: root.iconSize
+                    implicitHeight: root.iconSize
 
-                                    Layout.fillHeight: true
-                                    Layout.preferredWidth: height
+                    Image {
+                        id: icon
+                        anchors.fill: parent
+                        source: trayItem.modelData.icon
+                        sourceSize: Qt.size(width, height)
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                    }
 
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                    IconText {
+                        anchors.centerIn: parent
+                        visible: trayItem.modelData.icon === "" || icon.status === Image.Error
+                        text: "apps"
+                        opacity: 0.75
+                    }
 
-                                        function toggleMenu() {
-                                            if (root.selectedTrayItem === trayItem.modelData) {
-                                                FocusService.releaseFocus();
-                                                root.selectedTrayItem = null;
-                                            } else {
-                                                FocusService.requestFocus();
-                                                root.selectedTrayItem = trayItem.modelData;
-                                            }
-                                        }
+                    MouseArea {
+                        id: mouseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
-                                        onClicked: event => {
-                                            const it = trayItem.modelData;
+                        onClicked: event => {
+                            const item = trayItem.modelData;
 
-                                            if (event.button === Qt.LeftButton) {
-                                                if (it.onlyMenu && it.hasMenu)
-                                                    toggleMenu();
-                                                else
-                                                    it.activate();
-                                            } else if (event.button === Qt.RightButton) {
-                                                if (it.hasMenu)
-                                                    toggleMenu();
-                                                else
-                                                    it.secondaryActivate();
-                                            } else {
-                                                it.secondaryActivate();
-                                            }
-                                        }
-                                    }
-
-                                    Image {
-                                        anchors.fill: parent
-                                        source: trayItem.modelData.icon
-                                        sourceSize: Qt.size(width, height)
-                                        fillMode: Image.PreserveAspectFit
-                                    }
-                                }
+                            switch (event.button) {
+                            case Qt.LeftButton:
+                                if (item.onlyMenu && item.hasMenu)
+                                    root.toggleMenu(item);
+                                else
+                                    item.activate();
+                                break;
+                            case Qt.RightButton:
+                                if (item.hasMenu)
+                                    root.toggleMenu(item);
+                                else
+                                    item.secondaryActivate();
+                                break;
+                            default:
+                                item.secondaryActivate();
                             }
                         }
                     }
-
-                    Item {
-                        id: trayMenu
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.topMargin: 30
-                        implicitWidth: 240
-                        implicitHeight: menuColumn.implicitHeight + Config.spacingS
-                        visible: root.selectedTrayItem !== null && root.selectedTrayItem.hasMenu
-
-                        QsMenuOpener {
-                            id: menuOpener
-                            menu: root.selectedTrayItem?.menu ?? null
-                        }
-
-                        ColumnLayout {
-                            id: menuColumn
-                            anchors.fill: parent
-                            anchors.leftMargin: Config.spacingS
-                            anchors.rightMargin: Config.spacingS
-                            anchors.bottomMargin: Config.spacingS
-                            spacing: 0
-
-                            Repeater {
-                                model: menuOpener.children
-                                delegate: ItemDelegate {
-                                    id: menuItem
-                                    required property QsMenuEntry modelData
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: modelData.isSeparator ? 1 : Config.fontSizeM + Config.spacingM
-                                    leftPadding: Config.spacingS
-                                    rightPadding: Config.spacingS
-                                    topPadding: 0
-                                    bottomPadding: 0
-                                    enabled: modelData.enabled
-
-                                    background: Rectangle {
-                                        radius: Config.radiusXS
-                                        color: menuItem.modelData.isSeparator || menuItem.hovered ? Colors.surfaceContainerHighest : "transparent"
-                                    }
-
-                                    contentItem: RowLayout {
-                                        spacing: Config.spacingS
-                                        visible: !menuItem.modelData.isSeparator
-
-                                        Image {
-                                            Layout.preferredWidth: 20
-                                            Layout.preferredHeight: 20
-                                            source: menuItem.modelData.icon
-                                            visible: menuItem.modelData.icon !== ""
-                                        }
-
-                                        StyledText {
-                                            Layout.fillWidth: true
-                                            text: menuItem.modelData.text
-                                            font.pixelSize: Config.fontSizeS
-                                            color: menuItem.enabled ? Colors.textOnBackground : Colors.textOnSurfaceVariant
-                                            elide: Text.ElideRight
-                                        }
-                                    }
-
-                                    onClicked: {
-                                        // TODO: implement for sub-menus
-                                        if (modelData.hasChildren)
-                                            return;
-                                        FocusService.releaseFocus();
-                                        menuItem.modelData.triggered();
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Behavior on implicitWidth {
-                        enabled: !Config.gaming
-                        NumberAnimation {
-                            duration: Config.animationNormal
-                            easing.type: Config.easingStandard
-                        }
-                    }
-
-                    Behavior on implicitHeight {
-                        enabled: !Config.gaming
-                        NumberAnimation {
-                            duration: Config.animationNormal
-                            easing.type: Config.easingStandard
-                        }
-                    }
                 }
+            }
+        }
 
-                Shadow {
-                    anchors.fill: tray
-                    radius: tray.radius
-                }
+        Flickable {
+            id: menuView
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.topMargin: Config.barHeight
+            anchors.leftMargin: Config.spacingS
+            anchors.rightMargin: Config.spacingS
+            anchors.bottomMargin: Config.spacingS
+
+            implicitWidth: 240
+            contentHeight: menuList.implicitHeight
+            clip: true
+            interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
+            visible: root.menuOpen
+
+            TrayMenuList {
+                id: menuList
+                width: menuView.implicitWidth - Config.spacingS * 2
+                menu: root.menuOpen ? root.selectedTrayItem.menu : null
+                onItemTriggered: root.selectedTrayItem = null
+            }
+        }
+
+        HoverHandler {
+            id: hoverHandler
+        }
+
+        Timer {
+            interval: Config.closeDelay
+            running: root.selectedTrayItem !== null && !hoverHandler.hovered
+            onTriggered: root.selectedTrayItem = null
+        }
+
+        Shadow {
+            anchors.fill: parent
+            radius: parent.radius
+        }
+
+        Behavior on implicitWidth {
+            enabled: !GameMode.enabled
+
+            Anim {
+                easing: tray.growingW ? Config.easingEmphasized : Config.easingStandard
+            }
+        }
+
+        Behavior on implicitHeight {
+            enabled: !GameMode.enabled
+
+            Anim {
+                easing: tray.growingH ? Config.easingEmphasized : Config.easingStandard
             }
         }
     }

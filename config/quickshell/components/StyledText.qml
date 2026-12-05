@@ -7,4 +7,8 @@ Text {
     font.pixelSize: Config.fontSizeM
     color: Colors.textOnBackground
     renderType: Text.NativeRendering
+
+    Behavior on color {
+        CAnim {}
+    }
 }

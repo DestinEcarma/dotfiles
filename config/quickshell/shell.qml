@@ -1,5 +1,7 @@
 //@ pragma UseQApplication
 
+import QtQuick
+
 import Quickshell
 import Quickshell.Io
 
@@ -9,23 +11,10 @@ import qs.services
 
 ShellRoot {
     Bar {}
-    Launcher {
-        id: launcher
-    }
+    Launcher {}
 
-    IpcHandler {
-        target: "launcher"
-
-        function toggle() {
-            launcher.toggle();
-        }
-    }
-
-    IpcHandler {
-        target: "gaming_mode"
-
-        function toggle() {
-            GamingMode.toggle();
-        }
+    Component.onCompleted: {
+        GameMode;
+        Notifs;
     }
 }

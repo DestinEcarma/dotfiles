@@ -1,125 +1,99 @@
 import QtQuick
-import QtQuick.Layouts
+import Quickshell.Widgets
 
 import Quickshell.Hyprland
 
 import qs.config
 import qs.components
-import qs.modules.components
+import qs.services
 
-Item {
+StyledRect {
     id: root
 
-    property var workspaceIds: {
-        let ids = [];
+    readonly property int workspaceSize: Config.barHeight - Config.spacingXS * 2
+    readonly property real targetWidth: Math.max(contentRow.implicitWidth + Config.spacingXS * 2, Config.barHeight)
 
-        for (const ws of Hyprland.workspaces.values) {
-            if (ws.id > 0 && ws.toplevels.values.length > 0 || ws.focused)
-                ids.push(ws.id);
-        }
+    property real lastTarget: targetWidth
+    property bool growingW: true
 
-        return ids;
+    onTargetWidthChanged: {
+        growingW = targetWidth > lastTarget;
+        lastTarget = targetWidth;
     }
 
-    implicitWidth: workspaces.implicitWidth
-    implicitHeight: workspaces.implicitHeight
+    implicitWidth: Math.max(contentRow.implicitWidth + Config.spacingXS * 2, Config.barHeight)
+    implicitHeight: Config.barHeight
+    radius: height / 2
 
-    Rectangle {
-        id: workspaces
-
-        readonly property int rawWidth: Math.max(contentRow.implicitWidth + Config.spacingXS * 2, 30)
-
-        implicitWidth: rawWidth
-        implicitHeight: 30
+    ClippingRectangle {
+        anchors.fill: parent
+        anchors.margins: Config.spacingXS
         radius: height / 2
-        color: Colors.background
-        clip: true
+        color: "transparent"
 
-        Item {
-            implicitHeight: parent.height
-            implicitWidth: parent.rawWidth
+        Row {
+            id: contentRow
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            spacing: Config.spacingS
 
-            RowLayout {
-                id: contentRow
-                anchors.fill: parent
-                anchors.margins: Config.spacingXS
-                spacing: Config.spacingS
+            Repeater {
+                model: Hyprland.workspaces
 
-                Repeater {
-                    model: root.workspaceIds
+                delegate: StyledRect {
+                    id: wsDot
 
-                    delegate: Rectangle {
-                        id: wsDot
+                    required property HyprlandWorkspace modelData
+                    readonly property bool isVisible: modelData.id > 0 && (modelData.toplevels.values.length > 0 || modelData.active)
+                    readonly property bool isActive: modelData.active
 
-                        required property int modelData
-                        readonly property HyprlandWorkspace hyprWs: Hyprland.workspaces.values.find(ws => ws.id === modelData) ?? null
-                        readonly property bool isActive: hyprWs !== null && hyprWs.focused
+                    visible: isVisible
+                    implicitWidth: root.workspaceSize
+                    implicitHeight: root.workspaceSize
+                    radius: height / 2
 
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: height
-                        radius: height / 2
+                    color: {
+                        if (hoverHandler.hovered && !isActive)
+                            return Colors.primaryContainer;
 
-                        color: {
-                            if (mouseArea.containsMouse && !wsDot.isActive)
-                                return Colors.primaryContainer;
-                            return isActive ? Colors.primary : Colors.surfaceContainerHighest;
+                        return isActive ? Colors.primary : Colors.surfaceContainerHighest;
+                    }
+
+                    StyledText {
+                        opacity: wsDot.isActive || hoverHandler.hovered ? 1 : 0
+                        anchors.centerIn: parent
+                        text: modelData.name || modelData.id.toString()
+                        font.bold: true
+                        color: hoverHandler.hovered && !wsDot.isActive ? Colors.textOnPrimaryContainer : Colors.textOnPrimary
+
+                        Behavior on opacity {
+                            enabled: !GameMode.enabled
+                            Anim {}
                         }
+                    }
 
-                        MouseArea {
-                            id: mouseArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (wsDot.hyprWs !== null)
-                                    wsDot.hyprWs.activate();
-                                else
-                                    Hyprland.dispatch(`workspace ${wsDot.modelData}`);
-                            }
-                        }
+                    HoverHandler {
+                        id: hoverHandler
+                        cursorShape: Qt.PointingHandCursor
+                    }
 
-                        StyledText {
-                            opacity: wsDot.isActive || mouseArea.containsMouse ? 1 : 0
-                            anchors.centerIn: parent
-                            text: wsDot.hyprWs?.name ?? wsDot.modelData.toString()
-                            font.bold: true
-                            color: {
-                                if (mouseArea.containsMouse)
-                                    return wsDot.isActive ? Colors.textOnPrimary : Colors.textOnPrimaryContainer;
-                                else
-                                    Colors.textOnPrimary;
-                            }
-
-                            Behavior on opacity {
-                                enabled: !Config.gaming
-                                NumberAnimation {
-                                    duration: Config.animationFast
-                                }
-                            }
-                        }
-
-                        Behavior on color {
-                            enabled: !Config.gaming
-                            ColorAnimation {
-                                duration: Config.animationFast
-                            }
-                        }
+                    TapHandler {
+                        onTapped: modelData.activate()
                     }
                 }
             }
         }
+    }
 
-        Behavior on implicitWidth {
-            enabled: !Config.gaming
-            NumberAnimation {
-                duration: Config.animationNormal
-                easing.type: Config.easingStandard
-            }
+    Behavior on implicitWidth {
+        enabled: !GameMode.enabled
+        Anim {
+            easing: root.growingW ? Config.easingEmphasized : Config.easingStandard
         }
     }
 
     Shadow {
-        anchors.fill: workspaces
-        radius: workspaces.radius
+        anchors.fill: parent
+        radius: parent.radius
     }
 }

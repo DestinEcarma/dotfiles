@@ -2,17 +2,17 @@
 
 Shell:
 
-- [ ] Add network details
-- [ ] Add bluetooth detials
-- [ ] Add volume control panel
-- [x] Add media player
+- [x] Add network details
+- [x] Add bluetooth detials
+- [x] Add audio control panel
+- [x] Add system tray context menu
+- [ ] Add notification popup
+- [ ] Add media player
+- [ ] Add clipboard launcher
+- [ ] Add notification center
+- [ ] Add wallpaper changer
 
-Apps:
+Optional:
 
-- [x] Replace waybar
-- [x] Replace wlogout
-- [ ] Replace papertui
-- [ ] Replace swaync
-- [x] Replace swayosd
-- [x] Replace rofi with a calculator
-- [ ] Replace clipse
+- [ ] Add calendar
+- [x] Add monitoring (cpu usage/cpu temp, ram)

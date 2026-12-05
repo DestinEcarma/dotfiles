@@ -1,104 +1,116 @@
 import QtQuick
-import QtQuick.Layouts
+import QtQuick.Controls
 
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Hyprland
 
 import qs.config
-import qs.services
+import qs.components
 
-PanelWindow {
-    id: root
+Variants {
+    model: Quickshell.screens
 
-    anchors {
-        top: true
-        left: true
-        right: true
-    }
+    PanelWindow {
+        id: win
 
-    implicitHeight: 500
+        required property ShellScreen modelData
 
-    exclusiveZone: 40
-    exclusionMode: ExclusionMode.Ignore
+        screen: modelData
 
-    color: "transparent"
-
-    mask: Region {
-        item: island
-
-        Region {
-            item: workspaces
+        anchors {
+            top: true
+            left: true
+            right: true
+            bottom: true
         }
 
-        Region {
-            item: systray
-        }
+        WlrLayershell.exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        WlrLayershell.layer: WlrLayer.Top
+        color: "transparent"
+        surfaceFormat.opaque: false
 
-        Region {
-            item: powerButton
+        mask: Region {
+            regions: [
+                Region {
+                    item: island
+                },
+                Region {
+                    item: workspaces
+                },
+                Region {
+                    item: systray
+                },
+                Region {
+                    item: powerButton
+                },
+                Region {
+                    item: ramUsage
+                },
+                Region {
+                    item: cpuUsage
+                },
+                Region {
+                    item: cpuTemp
+                }
+            ]
         }
-    }
-
-    RowLayout {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: Config.barMargin
 
         Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            id: bar
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: Config.barMargin
 
-            RowLayout {
-                spacing: Config.spacingL
-                anchors.left: parent.left
+            Row {
+                id: leftContent
+                spacing: Config.barMargin
+                anchors.top: parent.top
 
                 Workspaces {
                     id: workspaces
-                    Layout.alignment: Qt.AlignTop
                 }
 
                 Systray {
                     id: systray
                 }
             }
-        }
 
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            RowLayout {
+            Row {
+                id: centerContent
+                anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Config.spacingL
+                spacing: Config.barMargin
 
-                IslandBackground {
+                Island {
                     id: island
                 }
             }
-        }
 
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            RowLayout {
-                spacing: Config.spacingL
+            Row {
+                id: rightContent
+                anchors.top: parent.top
                 anchors.right: parent.right
+                spacing: Config.barMargin
+
+                CpuTemp {
+                    id: cpuTemp
+                }
+
+                CpuUsage {
+                    id: cpuUsage
+                }
+
+                RamUsage {
+                    id: ramUsage
+                }
 
                 PowerButton {
                     id: powerButton
                 }
             }
         }
-    }
-
-    Component.onCompleted: {
-        FocusService.grab = grab;
-    }
-
-    HyprlandFocusGrab {
-        id: grab
-        windows: [root]
     }
 }

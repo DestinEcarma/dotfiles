@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Controls
 
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Hyprland
 
 import qs.components
@@ -213,6 +213,8 @@ PanelWindow {
                         placeholderText: "Search..."
                         font.pixelSize: Config.fontSizeL
                         color: Colors.textOnSurface
+                        placeholderTextColor: Colors.textOnSurfaceVariant
+                        background: null
 
                         onTextChanged: root.updateResults()
                         onAccepted: {
@@ -259,12 +261,11 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         implicitWidth: 28
                         implicitHeight: 28
-                        icon: "content_copy"
-                        iconText.color: root.calculatorMode ? Colors.tertiary : Colors.textOnSurfaceVariant
-                        iconText.font.pixelSize: Config.iconSizeS
-                        color: Colors.tertiaryContainer
-                        hoveredColor: Colors.primaryContainer
-                        onActivated: root.copyResult()
+                        text: "content_copy"
+                        textColor: root.calculatorMode ? Colors.tertiary : Colors.textOnSurfaceVariant
+                        textPixelSize: Config.iconSizeS
+                        color: hovered ? Colors.primaryContainer : Colors.tertiaryContainer
+                        tapHandler.onTapped: root.copyResult()
                     }
 
                     StyledText {
@@ -284,7 +285,6 @@ PanelWindow {
                 }
             }
 
-            // App results
             ListView {
                 id: resultList
 
@@ -321,8 +321,12 @@ PanelWindow {
         radius: launcherCard.radius
     }
 
-    HyprlandFocusGrab {
-        id: grab
-        windows: [root]
+    GlobalShortcut {
+        name: "appLauncher"
+        description: "Toggle app launcher"
+
+        onPressed: event => {
+            root.toggle();
+        }
     }
 }

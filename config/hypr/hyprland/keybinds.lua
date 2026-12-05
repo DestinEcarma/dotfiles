@@ -2,22 +2,24 @@
 ---- Utilities ----
 -------------------
 
+hl.config({
+	debug = {
+		disable_logs = false,
+	},
+})
+
 local function toggle_game_mode()
 	local game_mode = (hl.get_config("animations.enabled") == false)
 
-	hl.exec_cmd("qs ipc call gaming_mode toggle")
-
 	if game_mode then
-		hl.exec_cmd("hyprctl reload")
+		hl.exec_cmd("qs ipc call gameMode disable")
+		hl.dispatch(hl.dsp.reload_config())
 		return
 	end
 
+	hl.exec_cmd("qs ipc call gameMode enable")
+
 	hl.config({
-		general = {
-			gaps_in = 0,
-			gaps_out = 0,
-			border_size = 0,
-		},
 		animations = { enabled = false },
 		decoration = {
 			rounding = 0,
@@ -48,7 +50,7 @@ hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("kitty --single-instance --class fl
 hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("kitty --single-instance --class float -e clipse"))
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("kitty --single-instance --class float -e paper-tui"))
 
-hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
+hl.bind("SUPER + Space", hl.dsp.global("quickshell:appLauncher"))
 
 hl.bind("SUPER + E", hl.dsp.exec_cmd("nautilus"))
 
@@ -177,10 +179,10 @@ hl.bind("SUPER + M", cycle_layout)
 ---------------
 
 -- stylua: ignore start
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%-"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { repeat_key = true, locked = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("qs ipc call osd volumeUp"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("qs ipc call osd volumeDown"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("qs ipc call osd toggleMute"), { repeat_key = true, locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("qs ipc call osd toggleMicMute"), { repeat_key = true, locked = true })
 
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { repeat_key = true, locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { repeat_key = true, locked = true })

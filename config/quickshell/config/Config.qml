@@ -4,12 +4,14 @@ import QtQuick
 
 import Quickshell
 
-import qs.services
-
 Singleton {
     id: root
 
-    property bool gaming: GamingMode.enabled
+    // ------------------------------------------------------------------
+    // Bar
+    // ------------------------------------------------------------------
+    readonly property int barHeight: 30
+    readonly property int barMargin: 10
 
     // ------------------------------------------------------------------
     // Spacing scale
@@ -21,7 +23,6 @@ Singleton {
     readonly property int spacingL: 16
     readonly property int spacingXL: 24
     readonly property int spacingXXL: 32
-    readonly property int barMargin: 10
 
     // ------------------------------------------------------------------
     // Radius scale
@@ -63,13 +64,14 @@ Singleton {
     // ------------------------------------------------------------------
     // Animation durations & easing
     // ------------------------------------------------------------------
+    readonly property real closeDelay: 300
+
     readonly property int animationFast: 120
-    readonly property int animationNormal: 200
+    readonly property int animationNormal: 250
     readonly property int animationSlow: 350
 
     readonly property int easingStandard: Easing.OutQuad
-    readonly property int easingEmphasized: Easing.OutCubic
-    readonly property list<real> emphasizedBezier: [0.05, 0.7, 0.1, 1.0, 1, 1]
+    readonly property int easingEmphasized: Easing.OutBack
 
     // ------------------------------------------------------------------
     // Elevation / shadow

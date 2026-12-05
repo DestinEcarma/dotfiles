@@ -3,57 +3,66 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import qs.config
+import qs.services
 
 Slider {
     id: root
 
-    Layout.fillWidth: true
+    property alias color: sliderBar.color
+    property alias sliderColor: slider.color
+    property alias nudgeX: iconText.anchors.horizontalCenterOffset
+    property alias nudgeY: iconText.anchors.verticalCenterOffset
+    property alias text: iconText.text
+    property alias textColor: iconText.color
+    property alias textPixelSize: iconText.font.pixelSize
 
+    Layout.fillWidth: true
+    implicitHeight: 30
     from: 0
     to: 100
 
-    background: Item {
-        implicitHeight: 24
+    background: StyledRect {
+        id: sliderBar
+        x: root.leftPadding
+        y: root.topPadding + root.availableHeight / 2 - height / 2
+        width: root.availableWidth
+        height: parent.implicitHeight
+        radius: height / 2
+        color: Colors.surfaceContainerLow
 
-        Rectangle {
-            id: sliderBar
-            x: root.leftPadding
-            y: root.topPadding + root.availableHeight / 2 - height / 2
-            width: root.availableWidth
-            height: parent.implicitHeight
-            radius: height / 2
-            color: sliderMouseArea.containsMouse ? Colors.surfaceContainerLowest : Colors.surfaceContainerLowest
+        StyledRect {
+            id: slider
 
-            MouseArea {
-                id: sliderMouseArea
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-            }
+            property bool animation: false
 
-            Rectangle {
-                id: slider
+            width: Math.max(parent.radius * 2, root.visualPosition * (parent.width - handle.width) + handle.width)
+            height: parent.height
+            radius: parent.radius
+            color: root.hovered ? Colors.secondary : Colors.primary
 
-                property bool animation: false
-
-                width: Math.max(parent.radius * 2, root.visualPosition * (parent.width - handle.width) + handle.width)
-                height: parent.height
-                radius: parent.radius
-                color: Colors.secondary
-            }
-
-            Behavior on color {
-                enabled: !Config.gaming
-                ColorAnimation {
-                    duration: Config.animationFast
+            Behavior on width {
+                enabled: !GameMode.enabled
+                NumberAnimation {
+                    duration: Config.animationNormal
+                    easing: Config.easingStandard
                 }
             }
         }
 
-        HoverShadow {
-            hovered: sliderMouseArea.containsMouse
-            anchors.fill: sliderBar
-            radius: sliderBar.radius
+        Item {
+            visible: iconText.text !== ""
+            implicitWidth: implicitHeight
+            implicitHeight: parent.height
+
+            IconText {
+                id: iconText
+                anchors.centerIn: parent
+                color: Colors.textOnPrimary
+            }
+        }
+
+        HoverHandler {
+            cursorShape: Qt.PointingHandCursor
         }
     }
 
