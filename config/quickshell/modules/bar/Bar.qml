@@ -34,7 +34,10 @@ Variants {
         mask: Region {
             regions: [
                 Region {
-                    item: island
+                    x: bar.x + centerContent.x + island.x
+                    y: bar.y + centerContent.y + island.y
+                    width: island.implicitWidth
+                    height: island.implicitHeight
                 },
                 Region {
                     item: workspaces

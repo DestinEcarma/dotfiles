@@ -14,8 +14,8 @@ StyledRect {
     id: root
 
     property var activeKeys: []
-    property bool growingW: true
-    property bool growingH: true
+    property bool growingW: false
+    property bool growingH: false
 
     readonly property bool open: activeKeys.length > 0
     readonly property bool pairingActive: BluetoothAgent.request !== null
@@ -41,12 +41,11 @@ StyledRect {
     readonly property real maxContentWidth: maxOf(item => item.implicitWidth)
     readonly property real maxContentHeight: maxOf(item => item.implicitHeight)
 
-    property real lastMaxContentWidth: 0
-    property real lastMaxContentHeight: 0
-
     readonly property real targetWidth: open ? expandedContent.implicitWidth : idleContent.implicitWidth
     readonly property real targetHeight: open ? expandedContent.implicitHeight : idleContent.implicitHeight
 
+    width: implicitWidth
+    height: implicitHeight
     radius: open ? Config.radiusL : idleContent.implicitHeight / 2
 
     function syncNotifications() {
@@ -104,6 +103,7 @@ StyledRect {
 
         for (const key of activeKeys) {
             const item = slotFor(key)?.item;
+
             if (item)
                 max = Math.max(max, getter(item));
         }
@@ -111,13 +111,10 @@ StyledRect {
         return max;
     }
 
-    onMaxContentWidthChanged: if (maxContentWidth > 0)
-        lastMaxContentWidth = maxContentWidth
-
-    onMaxContentHeightChanged: if (maxContentHeight > 0)
-        lastMaxContentHeight = maxContentHeight
-
     onTargetWidthChanged: {
+        if (open && maxContentWidth === 0)
+            return;
+
         if (!GameMode.enabled)
             growingW = targetWidth > implicitWidth;
 
@@ -125,7 +122,10 @@ StyledRect {
     }
 
     onTargetHeightChanged: {
-        if (GameMode.enabled)
+        if (open && maxContentHeight === 0)
+            return;
+
+        if (!GameMode.enabled)
             growingH = targetHeight > implicitHeight;
 
         implicitHeight = targetHeight;
@@ -146,6 +146,8 @@ StyledRect {
 
         if (pairingActive)
             request("pairing");
+
+        syncNotifications();
     }
 
     IslandSlot {
@@ -203,21 +205,20 @@ StyledRect {
 
     ClippingRectangle {
         id: expandedContent
-
         anchors.fill: parent
         anchors.topMargin: Config.barHeight
         anchors.margins: Config.spacingM
         implicitWidth: root.maxContentWidth + Config.spacingM * 2
         implicitHeight: root.maxContentHeight + Config.barHeight + Config.spacingM
-        visible: root.implicitHeight > Config.barHeight
+        visible: root.height > Config.barHeight
         radius: Config.radiusM
         color: "transparent"
 
         Item {
             anchors.top: parent.top
             anchors.horizontalCenter: parent.horizontalCenter
-            implicitWidth: root.maxContentWidth > 0 ? root.maxContentWidth : root.lastMaxContentWidth
-            implicitHeight: root.maxContentHeight > 0 ? root.maxContentHeight : root.lastMaxContentHeight
+            implicitWidth: root.maxContentWidth
+            implicitHeight: root.maxContentHeight
 
             Repeater {
                 model: root.slots
@@ -231,7 +232,6 @@ StyledRect {
                     sourceComponent: modelData.content
                     opacity: root.has(modelData.key) ? 1 : 0
                     visible: opacity > 0
-
                     Component.onCompleted: modelData.item = this
 
                     Behavior on opacity {
@@ -285,11 +285,12 @@ StyledRect {
         }
 
         function onActiveChanged() {
-            root.release("osd");
+            if (!Osd.active)
+                root.release("osd");
         }
     }
 
-    Behavior on implicitWidth {
+    Behavior on width {
         enabled: !GameMode.enabled
 
         Anim {
@@ -300,7 +301,7 @@ StyledRect {
         }
     }
 
-    Behavior on implicitHeight {
+    Behavior on height {
         enabled: !GameMode.enabled
 
         Anim {
