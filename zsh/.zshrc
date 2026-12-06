@@ -30,6 +30,7 @@ export KEYTIMEOUT=1
 source "$SCRIPT_DIR/plugins.zsh"
 source "$SCRIPT_DIR/history.zsh"
 source "$SCRIPT_DIR/aliases.zsh"
+source "$SCRIPT_DIR/gcm.zsh" # AI-generated commit message
 
 eval "$(zoxide init --cmd cd zsh)"
 

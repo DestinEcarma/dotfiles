@@ -28,6 +28,7 @@ Singleton {
         running: true
         repeat: true
         triggeredOnStart: true
+
         onTriggered: {
             meminfo.reload();
             stat.reload();
@@ -38,6 +39,7 @@ Singleton {
     FileView {
         id: meminfo
         path: "/proc/meminfo"
+
         onLoaded: {
             const t = text();
 
@@ -49,6 +51,7 @@ Singleton {
     FileView {
         id: stat
         path: "/proc/stat"
+
         onLoaded: {
             const p = text().split("\n")[0].trim().split(/\s+/).slice(1).map(Number);
             const idle = p[3] + p[4];
@@ -66,6 +69,7 @@ Singleton {
     Process {
         running: true
         command: ["sh", "-c", "for h in /sys/class/hwmon/hwmon*; do " + "case \"$(cat $h/name)\" in k10temp|coretemp|zenpower) echo $h/temp1_input; break;; esac; " + "done"]
+
         stdout: StdioCollector {
             onStreamFinished: temp.path = text.trim()
         }

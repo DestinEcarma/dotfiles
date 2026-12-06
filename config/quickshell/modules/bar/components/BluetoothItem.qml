@@ -138,7 +138,7 @@ ItemDelegate {
                 color: Colors.textOnSurface
             }
 
-            RowLayout {
+            Row {
                 spacing: Config.spacingXXS
 
                 IconText {

@@ -78,6 +78,7 @@ Item {
 
     Behavior on implicitWidth {
         enabled: !GameMode.enabled
+
         Anim {
             easing: root.showDetails ? Config.easingEmphasized : Config.easingStandard
         }

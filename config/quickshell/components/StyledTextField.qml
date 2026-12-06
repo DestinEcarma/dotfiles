@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 
 import qs.config
+import qs.services
 
 TextField {
     font.family: Config.fontFamily
@@ -14,4 +15,9 @@ TextField {
     rightPadding: Config.spacingM
     topPadding: Config.spacingS
     bottomPadding: Config.spacingS
+
+    Behavior on color {
+        enabled: !GameMode.enabled
+        CAnim {}
+    }
 }

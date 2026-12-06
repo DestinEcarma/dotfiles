@@ -14,7 +14,6 @@ StyledRect {
     id: root
 
     property var activeKeys: []
-    property bool ready: false
     property bool growingW: true
     property bool growingH: true
 
@@ -24,11 +23,14 @@ StyledRect {
 
     readonly property IslandSlot base: {
         let best = null;
+
         for (const key of activeKeys) {
             const s = slotFor(key);
+
             if (s && !s.modal && (!best || s.priority > best.priority))
                 best = s;
         }
+
         return best;
     }
 
@@ -64,14 +66,15 @@ StyledRect {
 
     function request(key) {
         const slot = slotFor(key);
+
         if (!slot || has(key))
             return;
 
         let next = activeKeys;
 
-        if (slot.modal) {
+        if (slot.modal)
             next = next.filter(k => slotFor(k).allowsModal);
-        } else {
+        else {
             if (modalSlot && !slot.allowsModal)
                 return;
             if (slot.temporary && base && base.priority > slot.priority)
@@ -79,10 +82,12 @@ StyledRect {
 
             next = next.filter(k => {
                 const o = slotFor(k);
+
                 if (o.modal)
                     return true;
                 if (slot.temporary)
                     return !o.temporary;
+
                 return false;
             });
         }
@@ -96,11 +101,13 @@ StyledRect {
     }
     function maxOf(getter) {
         let max = 0;
+
         for (const key of activeKeys) {
             const item = slotFor(key)?.item;
             if (item)
                 max = Math.max(max, getter(item));
         }
+
         return max;
     }
 
@@ -111,12 +118,16 @@ StyledRect {
         lastMaxContentHeight = maxContentHeight
 
     onTargetWidthChanged: {
-        growingW = targetWidth > implicitWidth;
+        if (!GameMode.enabled)
+            growingW = targetWidth > implicitWidth;
+
         implicitWidth = targetWidth;
     }
 
     onTargetHeightChanged: {
-        growingH = targetHeight > implicitHeight;
+        if (GameMode.enabled)
+            growingH = targetHeight > implicitHeight;
+
         implicitHeight = targetHeight;
     }
 
@@ -132,7 +143,7 @@ StyledRect {
     Component.onCompleted: {
         implicitWidth = targetWidth;
         implicitHeight = targetHeight;
-        ready = true;
+
         if (pairingActive)
             request("pairing");
     }
@@ -143,6 +154,7 @@ StyledRect {
         priority: 30
         temporary: true
         allowsModal: false
+
         content: Component {
             NotificationPopups {}
         }
@@ -153,6 +165,7 @@ StyledRect {
         key: "controlCenter"
         priority: 50
         hoverKeepsOpen: true
+
         content: Component {
             ControlCenterContent {}
         }
@@ -164,6 +177,7 @@ StyledRect {
         priority: 10
         temporary: true
         allowsModal: false
+
         content: Component {
             OsdContent {}
         }
@@ -173,6 +187,7 @@ StyledRect {
         id: pairingSlot
         key: "pairing"
         modal: true
+
         content: Component {
             PairingDialog {
                 backdrop: root.base !== null
@@ -235,6 +250,7 @@ StyledRect {
 
     HoverHandler {
         id: hoverHandler
+
         onHoveredChanged: if (hovered)
             ccSlot.warm = true
     }
@@ -252,6 +268,7 @@ StyledRect {
     Timer {
         interval: Config.closeDelay
         running: !!root.base?.hoverKeepsOpen && !hoverHandler.hovered
+
         onTriggered: if (root.base)
             root.release(root.base.key)
     }
@@ -270,27 +287,29 @@ StyledRect {
     }
 
     Behavior on implicitWidth {
-        enabled: root.ready && !GameMode.enabled
+        enabled: !GameMode.enabled
 
         Anim {
             easing: root.growingW ? Config.easingEmphasized : Config.easingStandard
+
             onRunningChanged: if (!running)
                 root.growingW = false
         }
     }
 
     Behavior on implicitHeight {
-        enabled: root.ready && !GameMode.enabled
+        enabled: !GameMode.enabled
 
         Anim {
             easing: root.growingH && !root.has("notification") ? Config.easingEmphasized : Config.easingStandard
+
             onRunningChanged: if (!running)
                 root.growingH = false
         }
     }
 
     Behavior on radius {
-        enabled: root.ready && !GameMode.enabled
+        enabled: !GameMode.enabled
         Anim {}
     }
 }

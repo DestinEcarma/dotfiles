@@ -39,6 +39,7 @@ RowLayout {
         id: toggle
         padding: 0
         checked: root.checked
+
         onToggled: {
             root.toggled(toggle.checked);
             toggle.checked = Qt.binding(() => root.checked);

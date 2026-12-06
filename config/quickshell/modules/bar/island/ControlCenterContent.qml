@@ -13,7 +13,6 @@ Item {
     implicitHeight: loader.item?.implicitHeight ?? 0
 
     Item {
-        id: wrapper
         anchors.fill: parent
 
         Loader {
@@ -25,8 +24,9 @@ Item {
 
     Component {
         id: defaultPanelComp
+
         DefaultPanel {
-            implicitWidth: wrapper.implicitWidth
+            implicitWidth: root.implicitWidth
             onNetworkRequested: loader.sourceComponent = networkPanelComp
             onBluetoothRequested: loader.sourceComponent = bluetoothPanelComp
             onAudioRequested: loader.sourceComponent = audioPanelComp
@@ -35,24 +35,27 @@ Item {
 
     Component {
         id: networkPanelComp
+
         NetworkPanel {
-            implicitWidth: wrapper.implicitWidth
+            implicitWidth: root.implicitWidth
             onBackRequested: loader.sourceComponent = defaultPanelComp
         }
     }
 
     Component {
         id: bluetoothPanelComp
+
         BluetoothPanel {
-            implicitWidth: wrapper.implicitWidth
+            implicitWidth: root.implicitWidth
             onBackRequested: loader.sourceComponent = defaultPanelComp
         }
     }
 
     Component {
         id: audioPanelComp
+
         AudioPanel {
-            implicitWidth: wrapper.implicitWidth
+            implicitWidth: root.implicitWidth
             onBackRequested: loader.sourceComponent = defaultPanelComp
         }
     }

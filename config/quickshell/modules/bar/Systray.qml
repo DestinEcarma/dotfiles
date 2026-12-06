@@ -10,9 +10,8 @@ import qs.modules.bar.components
 Loader {
     id: root
 
-    readonly property int iconSize: Config.barHeight - Config.spacingXS * 2
-
     property int maxMenuHeight: 320
+    readonly property int iconSize: Config.barHeight - Config.spacingXS * 2
 
     readonly property bool hasTrayItems: SystemTray.items.values.length > 0
 
@@ -42,12 +41,16 @@ Loader {
         property bool growingH: true
 
         onTargetWidthChanged: {
-            growingW = targetWidth > implicitWidth;
+            if (!GameMode.enabled)
+                growingW = targetWidth > implicitWidth;
+
             implicitWidth = targetWidth;
         }
 
         onTargetHeightChanged: {
-            growingH = targetHeight > implicitHeight;
+            if (!GameMode.enabled)
+                growingH = targetHeight > implicitHeight;
+
             implicitHeight = targetHeight;
         }
 
@@ -133,7 +136,6 @@ Loader {
             anchors.leftMargin: Config.spacingS
             anchors.rightMargin: Config.spacingS
             anchors.bottomMargin: Config.spacingS
-
             implicitWidth: 240
             contentHeight: menuList.implicitHeight
             clip: true

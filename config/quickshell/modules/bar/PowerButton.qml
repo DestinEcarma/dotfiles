@@ -43,6 +43,7 @@ StyledRect {
 
     LazyLoader {
         id: powerMenuLoader
+
         PowerMenu {
             onCloseRequested: powerMenuLoader.active = false
         }

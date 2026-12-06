@@ -73,15 +73,11 @@ Item {
 
     implicitHeight: columnContent.implicitHeight
 
-    onDiscoverableChanged: {
-        if (!discoverable)
-            discoverableRemaining = 0;
-    }
+    onDiscoverableChanged: if (!discoverable)
+        discoverableRemaining = 0
 
-    onAdapterEnabledChanged: {
-        if (!adapterEnabled)
-            detailDevice = null;
-    }
+    onAdapterEnabledChanged: if (!adapterEnabled)
+        detailDevice = null
 
     function stopDiscovery() {
         if (adapter && adapter.discovering)
@@ -108,11 +104,9 @@ Item {
         return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     }
 
-    onVisibleChanged: {
-        if (!visible) {
-            stopDiscovery();
-            detailDevice = null;
-        }
+    onVisibleChanged: if (!visible) {
+        stopDiscovery();
+        detailDevice = null;
     }
 
     Component.onDestruction: stopDiscovery()
@@ -129,6 +123,7 @@ Item {
 
         function onPairedChanged() {
             const device = root.followUpDevice;
+
             if (!device?.paired)
                 return;
 
@@ -147,10 +142,9 @@ Item {
     Timer {
         id: followUpTimer
         interval: 2000
-        onTriggered: {
-            if (!root.followUpDevice?.paired)
-                root.followUpDevice = null;
-        }
+
+        onTriggered: if (!root.followUpDevice?.paired)
+            root.followUpDevice = null
     }
 
     Connections {

@@ -10,6 +10,7 @@ StyledSlider {
 
     visible: Brightness.available
     nudgeY: 1
+
     text: {
         if (Brightness.percent < 15)
             return "brightness_1";
@@ -25,6 +26,7 @@ StyledSlider {
             return "brightness_6";
         return "brightness_7";
     }
+
     value: Brightness.percent
     onMoved: Brightness.setPercent(value)
 }

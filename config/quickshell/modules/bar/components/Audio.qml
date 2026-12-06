@@ -57,11 +57,10 @@ RowLayout {
     Timer {
         id: sendTimer
         interval: root.sendInterval
-        onTriggered: {
-            if (root.pending >= 0) {
-                root.flush();
-                sendTimer.start();
-            }
+
+        onTriggered: if (root.pending >= 0) {
+            root.flush();
+            sendTimer.start();
         }
     }
 
@@ -100,6 +99,7 @@ RowLayout {
 
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+
             onWheel: event => {
                 if (!root.audio)
                     return;

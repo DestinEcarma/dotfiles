@@ -24,10 +24,12 @@ Item {
     readonly property var partitioned: {
         const known = [];
         const available = [];
+
         for (const network of (wifiDevice?.networks.values ?? []))
             (network.known ? known : available).push(network);
 
         const bySignal = (a, b) => b.signalStrength - a.signalStrength;
+
         known.sort((a, b) => (b.connected - a.connected) || bySignal(a, b));
         available.sort(bySignal);
 
@@ -62,10 +64,8 @@ Item {
         return "";
     }
 
-    onWifiActiveChanged: {
-        if (!wifiActive)
-            detailNetwork = null;
-    }
+    onWifiActiveChanged: if (!wifiActive)
+        detailNetwork = null
 
     implicitHeight: columnContent.implicitHeight
 
@@ -110,6 +110,7 @@ Item {
                 duration: 150
             }
         }
+
         remove: Transition {
             enabled: !GameMode.enabled
             NumberAnimation {
@@ -118,6 +119,7 @@ Item {
                 duration: 100
             }
         }
+
         displaced: Transition {
             enabled: !GameMode.enabled
             NumberAnimation {
@@ -144,12 +146,11 @@ Item {
 
         PanelHeader {
             title: root.detailNetwork ? (root.detailNetwork.name || "Hidden network") : "Wi-Fi"
-            onBackRequested: {
-                if (root.detailNetwork)
-                    root.detailNetwork = null;
-                else
-                    root.backRequested();
-            }
+
+            onBackRequested: if (root.detailNetwork)
+                root.detailNetwork = null
+            else
+                root.backRequested()
 
             ToggleSwitch {
                 id: toggleSwitch

@@ -9,16 +9,17 @@ RowLayout {
     id: digitalClock
     spacing: 0
 
-    RollingDigit {
-        value: Math.floor(Time.hours / 10 % 10)
+    component Digit: RollingDigit {
         font.family: Config.fontFamilyMono
         font.bold: true
     }
 
-    RollingDigit {
+    Digit {
+        value: Math.floor(Time.hours / 10 % 10)
+    }
+
+    Digit {
         value: Time.hours % 10
-        font.family: Config.fontFamilyMono
-        font.bold: true
     }
 
     StyledText {
@@ -28,15 +29,11 @@ RowLayout {
         rightPadding: -2
     }
 
-    RollingDigit {
+    Digit {
         value: Math.floor(Time.minutes / 10 % 10)
-        font.family: Config.fontFamilyMono
-        font.bold: true
     }
 
-    RollingDigit {
+    Digit {
         value: Time.minutes % 10
-        font.family: Config.fontFamilyMono
-        font.bold: true
     }
 }

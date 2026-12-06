@@ -107,7 +107,6 @@ Item {
             spacing: Config.spacingXS
 
             RowLayout {
-                Layout.fillWidth: true
                 spacing: Config.spacingXS
 
                 StyledText {
@@ -147,7 +146,6 @@ Item {
             }
 
             AudioSlider {
-                Layout.fillWidth: true
                 node: section.current
                 isInput: section.isInput
                 icon: section.isInput ? "graphic_eq" : "speaker"

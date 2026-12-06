@@ -43,6 +43,7 @@ ItemDelegate {
     readonly property string subtitle: {
         if (!modelData)
             return "";
+
         switch (modelData.state) {
         case ConnectionState.Connecting:
             return "Connecting…";
@@ -51,6 +52,7 @@ ItemDelegate {
         case ConnectionState.Connected:
             return "Connected";
         }
+
         if (unsupported)
             return "Enterprise (not supported)";
         if (modelData.known)
@@ -114,10 +116,6 @@ ItemDelegate {
         }
     }
 
-    HoverHandler {
-        cursorShape: Qt.PointingHandCursor
-    }
-
     contentItem: RowLayout {
         spacing: Config.spacingM
 
@@ -162,7 +160,7 @@ ItemDelegate {
             }
         }
 
-        RowLayout {
+        Row {
             spacing: Config.spacingXS
 
             Spinner {
@@ -205,5 +203,9 @@ ItemDelegate {
     background: StyledRect {
         radius: Config.radiusM
         color: root.hovered ? Colors.surfaceContainer : Colors.surfaceContainerLow
+    }
+
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
     }
 }

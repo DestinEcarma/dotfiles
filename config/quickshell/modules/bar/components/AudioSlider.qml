@@ -33,6 +33,7 @@ RowLayout {
             return "volume_off";
         return slider.value < 50 ? "volume_down" : "volume_up";
     }
+
     readonly property string muteIcon: isInput ? (muted ? "mic_off" : "mic") : (muted ? "volume_off" : "volume_up")
 
     spacing: Config.spacingM
@@ -79,6 +80,7 @@ RowLayout {
     Timer {
         id: sendTimer
         interval: root.sendInterval
+
         onTriggered: {
             if (root.pending >= 0) {
                 root.flush();
@@ -123,6 +125,7 @@ RowLayout {
 
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+
             onWheel: event => {
                 if (!root.audio)
                     return;

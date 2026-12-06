@@ -22,6 +22,7 @@ Singleton {
             return null;
         return (Bluetooth.devices?.values ?? []).find(device => device.dbusPath === request.device) ?? null;
     }
+
     readonly property string requestDeviceName: requestDevice?.name || requestDevice?.address || "this device"
 
     function respond(accept, value) {
@@ -42,6 +43,7 @@ Singleton {
 
     function handleLine(line) {
         let message;
+
         try {
             message = JSON.parse(line);
         } catch (e) {

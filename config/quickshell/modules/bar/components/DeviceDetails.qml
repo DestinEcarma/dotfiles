@@ -13,10 +13,10 @@ ColumnLayout {
     property BluetoothDevice device: null
     property bool confirmingForget: false
 
-    signal closeRequested
-
     readonly property bool isInput: BluetoothIcons.isInputDevice(device?.icon)
     readonly property bool nameChanged: nameField.text.trim() !== (device?.name ?? "")
+
+    signal closeRequested
 
     spacing: Config.spacingM
 
@@ -90,11 +90,13 @@ ColumnLayout {
             nudgeY: 1
             enabled: root.nameChanged
             color: enabled ? (hovered ? Colors.secondaryContainer : Colors.secondary) : Colors.surfaceContainerLowest
+
             textColor: {
                 if (!enabled)
                     return Colors.textOnSurfaceVariant;
                 return hovered ? Colors.textOnSecondaryContainer : Colors.textOnSecondary;
             }
+
             tapHandler.onTapped: root.saveName()
         }
     }

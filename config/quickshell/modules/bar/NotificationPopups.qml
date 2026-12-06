@@ -48,14 +48,20 @@ ColumnLayout {
 
                 function formatAge(): string {
                     const secs = Math.floor((now - receivedAt) / 1000);
+
                     if (secs < 60)
                         return "now";
+
                     const mins = Math.floor(secs / 60);
+
                     if (mins < 60)
                         return mins + "m ago";
+
                     const hours = Math.floor(mins / 60);
+
                     if (hours < 24)
                         return hours + "h ago";
+
                     return Math.floor(hours / 24) + "d ago";
                 }
 
@@ -178,6 +184,7 @@ ColumnLayout {
 
                 TapHandler {
                     id: tapHandler
+
                     onTapped: {
                         if (bodyText.truncated)
                             popup.expanded = !popup.expanded;
@@ -205,10 +212,8 @@ ColumnLayout {
                         }
                     }
 
-                    onTranslationChanged: {
-                        if (active)
-                            popup.dragX = popup.dragStartX + translation.x;
-                    }
+                    onTranslationChanged: if (active)
+                        popup.dragX = popup.dragStartX + translation.x
                 }
 
                 Timer {
@@ -226,6 +231,7 @@ ColumnLayout {
 
                 Behavior on implicitHeight {
                     enabled: !GameMode.enabled
+
                     Anim {
                         easing: Config.easingStandard
                     }
@@ -238,9 +244,7 @@ ColumnLayout {
 
                 Behavior on dragX {
                     enabled: !GameMode.enabled
-                    Anim {
-                        easing: Config.easingStandard
-                    }
+                    Anim {}
                 }
             }
         }

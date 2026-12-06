@@ -87,6 +87,7 @@ StyledRect {
 
     Behavior on implicitWidth {
         enabled: !GameMode.enabled
+
         Anim {
             easing: root.growingW ? Config.easingEmphasized : Config.easingStandard
         }

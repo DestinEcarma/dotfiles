@@ -2,6 +2,7 @@ import QtQuick
 
 QtObject {
     required property string key
+
     property int priority: 0
     property bool temporary: false
     property bool modal: false

@@ -15,10 +15,10 @@ ItemDelegate {
 
     property bool isInput: false
 
-    signal chosen
-
     readonly property PwNode current: isInput ? Pipewire.defaultAudioSource : Pipewire.defaultAudioSink
     readonly property bool selected: modelData === current
+
+    signal chosen
 
     width: ListView.view.width
     leftPadding: Config.spacingS
@@ -35,10 +35,6 @@ ItemDelegate {
             Pipewire.preferredDefaultAudioSink = modelData;
 
         chosen();
-    }
-
-    HoverHandler {
-        cursorShape: Qt.PointingHandCursor
     }
 
     contentItem: RowLayout {
@@ -67,5 +63,9 @@ ItemDelegate {
     background: StyledRect {
         radius: Config.radiusM
         color: root.hovered ? Colors.surfaceContainer : Colors.surfaceContainerLow
+    }
+
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
     }
 }

@@ -3,10 +3,11 @@ import QtQuick.Controls
 
 import Quickshell
 
-import qs.components
 import qs.config
+import qs.components
+import qs.services
 
-Rectangle {
+StyledRect {
     id: root
 
     required property DesktopEntry modelData
@@ -19,13 +20,6 @@ Rectangle {
     radius: Config.radiusM
 
     color: selected ? Colors.primaryContainer : mouseArea.containsMouse ? Colors.surfaceContainerHigh : "transparent"
-
-    Behavior on color {
-        enabled: !Config.gaming
-        ColorAnimation {
-            duration: Config.animationNormal
-        }
-    }
 
     MouseArea {
         id: mouseArea
@@ -48,7 +42,7 @@ Rectangle {
             width: 38
             height: 38
             radius: Config.radiusS
-            color: selected ? Colors.textOnPrimaryContainer : Colors.surfaceContainerHighest
+            color: root.selected ? Colors.textOnPrimaryContainer : Colors.surfaceContainerHighest
 
             anchors.verticalCenter: parent.verticalCenter
 
@@ -63,10 +57,8 @@ Rectangle {
             }
 
             Behavior on color {
-                enabled: !Config.gaming
-                ColorAnimation {
-                    duration: Config.animationNormal
-                }
+                enabled: !GameMode.enabled
+                CAnim {}
             }
         }
 
@@ -79,14 +71,12 @@ Rectangle {
                 width: parent.width
                 text: root.modelData.name ?? ""
                 font.pixelSize: Config.fontSizeM
-                color: selected ? Colors.textOnPrimaryContainer : Colors.textOnSurface
+                color: root.selected ? Colors.textOnPrimaryContainer : Colors.textOnSurface
                 elide: Text.ElideRight
 
                 Behavior on color {
-                    enabled: !Config.gaming
-                    ColorAnimation {
-                        duration: Config.animationNormal
-                    }
+                    enabled: !GameMode.enabled
+                    CAnim {}
                 }
             }
 
@@ -98,5 +88,10 @@ Rectangle {
                 elide: Text.ElideRight
             }
         }
+    }
+
+    Behavior on color {
+        enabled: !GameMode.enabled
+        CAnim {}
     }
 }

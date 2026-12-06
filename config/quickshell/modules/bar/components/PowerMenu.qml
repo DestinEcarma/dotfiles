@@ -46,10 +46,6 @@ PanelWindow {
         focus: true
         Keys.onEscapePressed: root.close()
 
-        MouseArea {
-            anchors.fill: parent
-        }
-
         GridLayout {
             id: grid
             anchors.centerIn: parent
@@ -65,6 +61,7 @@ PanelWindow {
                     root.close();
                 }
             }
+
             PowerButtonItemList {
                 label: "Logout"
                 icon: "logout"
@@ -73,6 +70,7 @@ PanelWindow {
                     root.close();
                 }
             }
+
             PowerButtonItemList {
                 label: "Suspend"
                 icon: "pause_circle"
@@ -81,6 +79,7 @@ PanelWindow {
                     root.close();
                 }
             }
+
             PowerButtonItemList {
                 label: "Hibernate"
                 icon: "bedtime"
@@ -89,6 +88,7 @@ PanelWindow {
                     root.close();
                 }
             }
+
             PowerButtonItemList {
                 label: "Reboot"
                 icon: "refresh"
@@ -97,6 +97,7 @@ PanelWindow {
                     root.close();
                 }
             }
+
             PowerButtonItemList {
                 label: "Shutdown"
                 icon: "power_settings_new"

@@ -15,6 +15,8 @@ Item {
     property var req: null
     property string deviceName: ""
 
+    property real fade: 0
+
     Binding {
         target: root
         property: "req"
@@ -31,7 +33,6 @@ Item {
         restoreMode: Binding.RestoreNone
     }
 
-    property real fade: 0
     Component.onCompleted: fade = Qt.binding(() => root.opened ? 1 : 0)
 
     Behavior on fade {
@@ -64,6 +65,7 @@ Item {
 
     readonly property string title: {
         const name = `"${deviceName}"`;
+
         switch (kind) {
         case "confirm":
             return `Pair with ${name}?`;
@@ -267,9 +269,7 @@ Item {
 
         Behavior on height {
             enabled: !GameMode.enabled
-            NumberAnimation {
-                duration: Config.animationFast
-            }
+            Anim {}
         }
     }
 }

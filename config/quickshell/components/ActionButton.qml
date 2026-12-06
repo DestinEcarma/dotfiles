@@ -13,6 +13,7 @@ StyledRect {
     implicitHeight: 36
     radius: Config.radiusM
     opacity: enabled ? 1 : 0.5
+
     color: {
         if (primary)
             return hoverHandler.hovered ? Colors.secondaryContainer : Colors.secondary;
@@ -22,6 +23,7 @@ StyledRect {
     StyledText {
         anchors.centerIn: parent
         text: root.text
+
         color: {
             if (root.destructive)
                 return Colors.error;
