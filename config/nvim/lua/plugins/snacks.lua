@@ -46,6 +46,12 @@ return {
 						ignored = true,
 						auto_close = true,
 						layout = { layout = { position = "right" } },
+						win = {
+							list = {
+								keys = { ["<C-q>"] = { "close", mode = { "n", "i" } } },
+								input = { keys = { ["<C-q>"] = { "close", mode = { "n", "i" } } } },
+							},
+						},
 					},
 				},
 			},
