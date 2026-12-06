@@ -24,6 +24,8 @@ zinit ice depth=1
 zinit light romkatv/powerlevel10k
 [[ ! -f "$HOME/.p10k.zsh" ]] || source "$HOME/.p10k.zsh"
 
+export EDITOR="nvim"
+export SUDO_EDITOR="nvim"
 export FZF_DEFAULT_OPTS="--bind \"ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up\""
 export KEYTIMEOUT=1
 
