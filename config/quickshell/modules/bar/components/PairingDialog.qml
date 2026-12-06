@@ -251,12 +251,6 @@ Item {
                 inputMethodHints: root.kind === "passkey" ? Qt.ImhDigitsOnly : Qt.ImhNone
                 color: Colors.textOnSurface
                 font.pixelSize: Config.fontSizeXS
-
-                background: Rectangle {
-                    color: Colors.surfaceContainerHigh
-                    radius: Config.radiusM
-                }
-
                 onAccepted: root.accept()
                 Keys.onEscapePressed: root.reject()
             }

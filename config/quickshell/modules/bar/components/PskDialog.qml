@@ -168,12 +168,6 @@ Item {
                 echoMode: TextInput.Password
                 color: Colors.textOnSurface
                 font.pixelSize: Config.fontSizeXS
-
-                background: Rectangle {
-                    color: Colors.surfaceContainerHigh
-                    radius: Config.radiusM
-                }
-
                 onAccepted: root.submit()
                 Keys.onEscapePressed: root.close()
             }

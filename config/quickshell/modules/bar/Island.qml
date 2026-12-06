@@ -257,11 +257,14 @@ StyledRect {
 
     TapHandler {
         property bool wasOpen: false
+        property bool wasTemporary: false
 
-        onPressedChanged: if (pressed)
-            wasOpen = root.open
+        onPressedChanged: if (pressed) {
+            wasOpen = root.open;
+            wasTemporary = !!root.base?.temporary;
+        }
 
-        onTapped: if (!wasOpen || !root.base?.temporary)
+        onTapped: if (!wasOpen || !wasTemporary)
             root.request("controlCenter")
     }
 

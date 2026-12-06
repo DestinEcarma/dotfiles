@@ -8,11 +8,10 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    readonly property int maxPopups: 4
     property var popups: []
 
     function showPopup(notif: Notification) {
-        root.popups = [notif, ...root.popups].slice(0, root.maxPopups);
+        root.popups = [notif, ...root.popups];
     }
 
     function hidePopup(notif: Notification) {
@@ -28,6 +27,7 @@ Singleton {
         bodyImagesSupported: true
         bodyMarkupSupported: true
         imageSupported: true
+        inlineReplySupported: true
         persistenceSupported: true
 
         onNotification: notif => {

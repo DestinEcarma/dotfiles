@@ -5,10 +5,20 @@ import qs.config
 StyledRect {
     id: root
 
-    property string text
+    property alias text: styledText.text
+    property alias icon: iconText.text
+    property alias textPixelSize: styledText.font.pixelSize
+    property alias iconPixelSize: iconText.font.pixelSize
     property bool primary: false
     property bool destructive: false
     property alias tapHandler: tapHandler
+    property color textColor: {
+        if (root.primary)
+            return hoverHandler.hovered ? Colors.textOnSecondaryContainer : Colors.textOnSecondary;
+        if (root.destructive)
+            return Colors.error;
+        return Colors.textOnSurface;
+    }
 
     implicitHeight: 36
     radius: Config.radiusM
@@ -21,16 +31,20 @@ StyledRect {
     }
 
     StyledText {
+        id: styledText
         anchors.centerIn: parent
+        visible: root.text !== ""
         text: root.text
+        color: root.textColor
+    }
 
-        color: {
-            if (root.destructive)
-                return Colors.error;
-            if (root.primary)
-                return hoverHandler.hovered ? Colors.textOnSecondaryContainer : Colors.textOnSecondary;
-            return Colors.textOnSurface;
-        }
+    IconText {
+        id: iconText
+        anchors.centerIn: parent
+        visible: root.icon !== ""
+        text: root.icon
+        font.pixelSize: Config.iconSizeS
+        color: root.textColor
     }
 
     HoverHandler {

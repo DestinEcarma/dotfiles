@@ -4,7 +4,6 @@ import QtQuick
 
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.Pipewire
 
 import qs.utils
 
@@ -13,40 +12,104 @@ Singleton {
 
     property bool active: false
     property bool initialized: false
-
-    property string icon: "question_mark"
-    property real value: 0
     property int timeout: 2000
+
+    property string type: "volume"
+    property string customIcon: "question_mark"
+    property real customValue: 0
+
+    property bool hovered: false
+    property bool dragging: false
+    readonly property bool pinned: hovered || dragging
 
     signal activated
 
+    readonly property Audio.AudioChannel channel: type === "volume" ? Audio.sink : type === "microphone" ? Audio.source : null
+
+    readonly property bool interactive: channel?.ready ?? false
+    readonly property bool muted: channel?.muted ?? false
+    readonly property real value: channel ? channel.displayVolume : customValue
+
+    readonly property string icon: {
+        if (type === "volume")
+            return AudioHelper.getVolumeIcon(value, muted);
+        if (type === "microphone")
+            return muted ? "mic_off" : "mic";
+        return customIcon;
+    }
+
     function show(options) {
-        if (icon === options.icon && options.value === value) {
-            return;
+        type = options.type ?? "custom";
+
+        if (type !== "volume" && type !== "microphone") {
+            customIcon = options.icon ?? "question_mark";
+            customValue = options.value ?? 0;
         }
 
-        icon = options.icon ?? "question_mark";
-        value = options.value ?? 0;
         timeout = options.timeout ?? 2000;
-
         active = true;
-        hideTimer.restart();
+
+        if (!pinned)
+            hideTimer.restart();
+
         activated();
     }
 
     function hide() {
         active = false;
+        hovered = false;
+        dragging = false;
         hideTimer.stop();
+    }
+
+    onPinnedChanged: {
+        if (pinned)
+            hideTimer.stop();
+        else if (active)
+            hideTimer.restart();
+    }
+
+    onDraggingChanged: {
+        if (!dragging)
+            channel?.commit();
     }
 
     Timer {
         id: hideTimer
         interval: root.timeout
-        onTriggered: root.active = false
+        onTriggered: root.hide()
     }
 
-    PwObjectTracker {
-        objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
+    function setVolume(percent) {
+        channel?.setVolume(percent);
+    }
+
+    function adjust(deltaPercent) {
+        channel?.adjust(deltaPercent);
+    }
+
+    function wheel(angleDeltaY) {
+        channel?.wheel(angleDeltaY);
+    }
+
+    function keyAdjust(t, delta) {
+        type = t;
+        channel?.adjust(delta);
+
+        if (initialized)
+            show({
+                type: t
+            });
+    }
+
+    function keyToggleMute(t) {
+        type = t;
+        channel?.toggleMute();
+
+        if (initialized)
+            show({
+                type: t
+            });
     }
 
     Timer {
@@ -55,70 +118,23 @@ Singleton {
         onTriggered: root.initialized = true
     }
 
-    // --------------------------------------------------
-    // VOLUME
-    // --------------------------------------------------
-
-    function showVolume() {
-        if (!root.initialized)
-            return;
-
-        const sink = Pipewire.defaultAudioSink;
-        if (!sink?.audio)
-            return;
-
-        const value = sink.audio.muted ? 0 : sink.audio.volume * 100;
-
-        root.show({
-            type: "volume",
-            icon: AudioHelper.getVolumeIcon(value, sink.audio.muted),
-            value
-        });
-    }
-
-    // --------------------------------------------------
-    // MICROPHONE
-    // --------------------------------------------------
-
-    function showMicrophone() {
-        if (!root.initialized)
-            return;
-
-        const source = Pipewire.defaultAudioSource;
-        if (!source?.audio)
-            return;
-
-        root.show({
-            icon: source.audio.muted ? "mic_off" : "mic",
-            value: source.audio.muted ? 0 : source.audio.volume * 100
-        });
-    }
-
-    // --------------------------------------------------
-    // KEYBIND-TRIGGERED AUDIO ACTIONS
-    // --------------------------------------------------
-
     IpcHandler {
         target: "osd"
 
         function volumeUp() {
-            Quickshell.execDetached(["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "5%+"]);
-            root.showVolume();
+            root.keyAdjust("volume", 5);
         }
 
         function volumeDown() {
-            Quickshell.execDetached(["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "5%-"]);
-            root.showVolume();
+            root.keyAdjust("volume", -5);
         }
 
         function toggleMute() {
-            Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]);
-            root.showVolume();
+            root.keyToggleMute("volume");
         }
 
         function toggleMicMute() {
-            Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"]);
-            root.showMicrophone();
+            root.keyToggleMute("microphone");
         }
     }
 }

@@ -17,35 +17,30 @@ Item {
         anchors.centerIn: parent
         spacing: Config.spacingS
 
-        IconText {
-            id: iconText
+        StyledSlider {
+            id: slider
+            width: 200
+            nudgeX: -1
+            nudgeY: 1
+            enabled: Osd.interactive
             text: Osd.icon
-            color: Colors.primary
-            font.pixelSize: Config.iconSizeS
-        }
 
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Config.spacingXS
+            onMoved: Osd.setVolume(value)
 
-            Rectangle {
-                width: 140
-                height: 5
-                radius: height / 2
+            onPressedChanged: Osd.dragging = pressed
 
-                color: Colors.surfaceContainerHighest
+            Binding {
+                target: slider
+                property: "value"
+                value: Osd.value
+                when: !slider.pressed
+                restoreMode: Binding.RestoreNone
+            }
 
-                Rectangle {
-                    width: parent.width * Math.max(0, Math.min(1, Osd.value / 100))
-                    height: parent.height
-                    radius: parent.radius
-                    color: Colors.primary
-
-                    Behavior on width {
-                        enabled: !GameMode.enabled
-                        Anim {}
-                    }
-                }
+            WheelHandler {
+                enabled: Osd.interactive
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: event => Osd.wheel(event.angleDelta.y)
             }
         }
 
@@ -54,7 +49,22 @@ Item {
             text: Math.round(Osd.value)
             font.bold: true
             color: Colors.textOnSurfaceVariant
+
+            WheelHandler {
+                enabled: Osd.interactive
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: event => Osd.wheel(event.angleDelta.y)
+            }
         }
+    }
+
+    HoverHandler {
+        onHoveredChanged: Osd.hovered = hovered
+    }
+
+    Component.onDestruction: {
+        Osd.hovered = false;
+        Osd.dragging = false;
     }
 
     Behavior on opacity {

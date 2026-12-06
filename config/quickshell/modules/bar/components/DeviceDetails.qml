@@ -74,12 +74,6 @@ ColumnLayout {
             Layout.fillWidth: true
             placeholderText: root.device?.deviceName ?? "Name"
             color: Colors.textOnSurface
-
-            background: Rectangle {
-                color: Colors.surfaceContainerHigh
-                radius: Config.radiusM
-            }
-
             onAccepted: root.saveName()
         }
 

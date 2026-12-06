@@ -33,7 +33,7 @@ Item {
 
         Brightness {}
 
-        Audio {
+        Volume {
             onActivated: root.audioRequested()
         }
     }

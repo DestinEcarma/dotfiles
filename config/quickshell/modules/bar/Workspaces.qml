@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Widgets
-
 import Quickshell.Hyprland
 
 import qs.config
@@ -10,7 +9,8 @@ import qs.services
 StyledRect {
     id: root
 
-    readonly property int workspaceSize: Config.barHeight - Config.spacingXS * 2
+    readonly property int dotSize: Config.barHeight - Config.spacingS * 2
+    readonly property int slotSize: Config.barHeight - Config.spacingXS * 2   // active indicator size
     readonly property real targetWidth: Math.max(contentRow.implicitWidth + Config.spacingXS * 2, Config.barHeight)
 
     property real lastTarget: targetWidth
@@ -21,7 +21,21 @@ StyledRect {
         lastTarget = targetWidth;
     }
 
-    implicitWidth: Math.max(contentRow.implicitWidth + Config.spacingXS * 2, Config.barHeight)
+    property Item activeSlot: null
+    readonly property real targetLeft: activeSlot ? activeSlot.x : 0
+
+    property real indLeft: 0
+    property real indRight: slotSize
+    property bool movingRight: true
+
+    onTargetLeftChanged: {
+        const newRight = targetLeft + slotSize;
+        movingRight = targetLeft > indLeft;
+        indLeft = targetLeft;
+        indRight = newRight;
+    }
+
+    implicitWidth: targetWidth
     implicitHeight: Config.barHeight
     radius: height / 2
 
@@ -35,40 +49,40 @@ StyledRect {
             id: contentRow
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            spacing: Config.spacingS
+            spacing: Config.spacingXS
 
             Repeater {
                 model: Hyprland.workspaces
 
-                delegate: StyledRect {
-                    id: wsDot
+                delegate: Item {
+                    id: slot
 
                     required property HyprlandWorkspace modelData
                     readonly property bool isVisible: modelData.id > 0 && (modelData.toplevels.values.length > 0 || modelData.active)
                     readonly property bool isActive: modelData.active
+                    readonly property string label: modelData.name || modelData.id.toString()
 
                     visible: isVisible
-                    implicitWidth: root.workspaceSize
-                    implicitHeight: root.workspaceSize
-                    radius: height / 2
+                    width: root.slotSize
+                    height: parent.height
 
-                    color: {
-                        if (hoverHandler.hovered && !isActive)
-                            return Colors.primaryContainer;
+                    onIsActiveChanged: if (isActive)
+                        root.activeSlot = slot
+                    Component.onCompleted: if (isActive)
+                        root.activeSlot = slot
 
-                        return isActive ? Colors.primary : Colors.surfaceContainerHighest;
-                    }
-
-                    StyledText {
-                        opacity: wsDot.isActive || hoverHandler.hovered ? 1 : 0
+                    StyledRect {
                         anchors.centerIn: parent
-                        text: modelData.name || modelData.id.toString()
-                        font.bold: true
-                        color: hoverHandler.hovered && !wsDot.isActive ? Colors.textOnPrimaryContainer : Colors.textOnPrimary
+                        width: root.dotSize
+                        height: root.dotSize
+                        radius: height / 2
+                        color: hoverHandler.hovered && !slot.isActive ? Colors.primaryContainer : Colors.surfaceContainerHighest
 
-                        Behavior on opacity {
+                        Behavior on color {
                             enabled: !GameMode.enabled
-                            Anim {}
+                            ColorAnimation {
+                                duration: 150
+                            }
                         }
                     }
 
@@ -82,6 +96,41 @@ StyledRect {
                     }
                 }
             }
+        }
+
+        StyledRect {
+            id: indicator
+
+            x: root.indLeft
+            width: root.indRight - root.indLeft
+            height: root.slotSize
+            y: parent.height / 2 - height / 2
+            radius: height / 2
+            color: Colors.primary
+            visible: root.activeSlot !== null
+
+            StyledText {
+                anchors.centerIn: parent
+                text: root.activeSlot ? root.activeSlot.label : ""
+                font.bold: true
+                color: Colors.textOnPrimary
+            }
+        }
+    }
+
+    Behavior on indRight {
+        enabled: !GameMode.enabled
+        NumberAnimation {
+            duration: root.movingRight ? Config.animationFast : Config.animationSlow
+            easing: Config.easingStandard
+        }
+    }
+
+    Behavior on indLeft {
+        enabled: !GameMode.enabled
+        NumberAnimation {
+            duration: root.movingRight ? Config.animationSlow : Config.animationFast
+            easing: Config.easingStandard
         }
     }
 

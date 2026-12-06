@@ -5,13 +5,14 @@ import Quickshell.Services.Pipewire
 
 import qs.config
 import qs.components
+import qs.services
 
 RowLayout {
     id: root
 
-    property alias slider: slider
+    required property PwNode node
 
-    property PwNode node: null
+    property alias slider: slider
 
     property string icon: ""
     property bool isInput: false
@@ -20,11 +21,16 @@ RowLayout {
     property real wheelStep: 0.05
     property int sendInterval: 30
 
-    readonly property var audio: node?.audio ?? null
-    readonly property bool muted: audio?.muted ?? false
+    readonly property Audio.AudioChannel channel: {
+        if (node && node === Audio.sink.node)
+            return Audio.sink;
+        if (node && node === Audio.source.node)
+            return Audio.source;
+        return ownChannel;
+    }
 
-    property real requested: 0
-    property real pending: -1
+    readonly property var audio: channel.audio
+    readonly property bool muted: channel.muted
 
     readonly property string levelIcon: {
         if (isInput)
@@ -38,64 +44,14 @@ RowLayout {
 
     spacing: Config.spacingM
 
-    onNodeChanged: {
-        pending = -1;
-        settleTimer.stop();
-    }
-
-    function clamp(v) {
-        return Math.max(0, Math.min(1, v));
-    }
-
-    function setVolume(v) {
-        if (!audio)
-            return;
-
-        requested = clamp(v);
-        pending = requested;
-        settleTimer.restart();
-
-        if (!sendTimer.running) {
-            flush();
-            sendTimer.start();
-        }
-    }
-
-    function flush() {
-        if (pending < 0 || !audio)
-            return;
-
-        if (audio.muted && pending > 0)
-            audio.muted = false;
-
-        audio.volume = pending;
-        pending = -1;
-    }
-
     function toggleMute() {
-        if (audio)
-            audio.muted = !audio.muted;
+        channel.toggleMute();
     }
 
-    Timer {
-        id: sendTimer
-        interval: root.sendInterval
-
-        onTriggered: {
-            if (root.pending >= 0) {
-                root.flush();
-                sendTimer.start();
-            }
-        }
-    }
-
-    Timer {
-        id: settleTimer
-        interval: 250
-    }
-
-    PwObjectTracker {
-        objects: root.node ? [root.node] : []
+    Audio.AudioChannel {
+        id: ownChannel
+        node: root.node
+        sendInterval: root.sendInterval
     }
 
     StyledSlider {
@@ -104,44 +60,32 @@ RowLayout {
         nudgeX: -1
         nudgeY: 1
         text: root.icon !== "" ? root.icon : root.levelIcon
-        enabled: root.audio !== null
+        enabled: root.channel.ready
 
-        onMoved: root.setVolume(value / 100)
+        onMoved: root.channel.setVolume(value)
 
         onPressedChanged: {
-            if (!pressed) {
-                root.flush();
-                settleTimer.restart();
-            }
+            if (!pressed)
+                root.channel.commit();
         }
 
         Binding {
             target: slider
             property: "value"
-            value: (root.audio?.volume ?? 0) * 100
-            when: !slider.pressed && !settleTimer.running
+            value: root.channel.volume
+            when: !slider.pressed
             restoreMode: Binding.RestoreNone
         }
 
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-
-            onWheel: event => {
-                if (!root.audio)
-                    return;
-
-                const base = settleTimer.running ? root.requested : root.audio.volume;
-                const volume = root.clamp(base + event.angleDelta.y / 120 * root.wheelStep);
-
-                root.setVolume(volume);
-                slider.value = volume * 100;
-            }
+            onWheel: event => root.channel.wheel(event.angleDelta.y, root.wheelStep * 100)
         }
     }
 
     IconButton {
         visible: root.showMute
-        enabled: root.audio !== null
+        enabled: root.channel.ready
         nudgeX: 1
         nudgeY: 1
         implicitHeight: slider.implicitHeight

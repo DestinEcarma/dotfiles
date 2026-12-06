@@ -16,6 +16,11 @@ TextField {
     topPadding: Config.spacingS
     bottomPadding: Config.spacingS
 
+    background: Rectangle {
+        color: Colors.surfaceContainerHigh
+        radius: Config.radiusM
+    }
+
     Behavior on color {
         enabled: !GameMode.enabled
         CAnim {}
