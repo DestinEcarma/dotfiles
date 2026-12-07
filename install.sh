@@ -24,7 +24,7 @@ command -v sudo &>/dev/null || die "sudo is required."
 PACKAGES=(
     # Shell & CLI tools
     zsh git fzf bat eza ripgrep zoxide file chafa glow
-    man-db tldr neovim tmux fastfetch
+    man-db tldr neovim tmux fastfetch cliphist libqalculate
 
     # Audio / media
     playerctl wireplumber

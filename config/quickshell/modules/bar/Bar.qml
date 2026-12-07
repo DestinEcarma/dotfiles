@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 
 import qs.config
+import qs.services
 import qs.components
 
 Variants {
@@ -26,7 +27,7 @@ Variants {
         }
 
         WlrLayershell.exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+        WlrLayershell.keyboardFocus: Launcher.active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
         WlrLayershell.layer: WlrLayer.Top
         color: "transparent"
         surfaceFormat.opaque: false

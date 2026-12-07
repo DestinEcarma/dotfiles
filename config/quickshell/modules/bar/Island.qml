@@ -36,7 +36,7 @@ StyledRect {
 
     readonly property IslandSlot modalSlot: slots.find(s => s.modal && has(s.key)) ?? null
 
-    readonly property var slots: [notifSlot, ccSlot, osdSlot, pairingSlot]
+    readonly property var slots: [notifSlot, ccSlot, osdSlot, pairingSlot, launcherSlot]
 
     readonly property real maxContentWidth: maxOf(item => item.implicitWidth)
     readonly property real maxContentHeight: maxOf(item => item.implicitHeight)
@@ -195,6 +195,29 @@ StyledRect {
                 backdrop: root.base !== null
                 z: 1000
             }
+        }
+    }
+
+    IslandSlot {
+        id: launcherSlot
+        key: "launcher"
+        priority: 60
+        allowsModal: true
+
+        content: Component {
+            LauncherContent {}
+        }
+    }
+
+    Connections {
+        target: Launcher
+
+        function onOpened() {
+            root.request("launcher");
+        }
+
+        function onClosed() {
+            root.release("launcher");
         }
     }
 

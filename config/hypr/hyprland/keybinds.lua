@@ -47,12 +47,10 @@ hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("hyprshutdown"))
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty --single-instance"))
 -- TODO: Change to quickshell
-hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("kitty --single-instance --class float -e clipse"))
--- TODO: Chante to quickshell
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("kitty --single-instance --class float -e paper-tui"))
-
 hl.bind("SUPER + Space", hl.dsp.global("quickshell:appLauncher"))
-
+hl.bind("SUPER + C", hl.dsp.global("quickshell:calculator"))
+hl.bind("SUPER + SHIFT + V", hl.dsp.global("quickshell:clipboard"))
 hl.bind("SUPER + E", hl.dsp.exec_cmd("nautilus"))
 
 -----------------------------

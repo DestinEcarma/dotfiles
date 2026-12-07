@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import Quickshell
+import Quickshell.Widgets
 
 import qs.config
 import qs.components
@@ -72,12 +73,10 @@ ColumnLayout {
                         color: row.enabled ? Colors.textOnBackground : Colors.textOnSurfaceVariant
                     }
 
-                    Image {
+                    IconImage {
                         visible: entry.modelData.icon !== ""
-                        Layout.preferredWidth: 20
-                        Layout.preferredHeight: 20
+                        implicitSize: 20
                         source: entry.modelData.icon
-                        sourceSize: Qt.size(20, 20)
                     }
 
                     StyledText {

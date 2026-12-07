@@ -255,11 +255,10 @@ ColumnLayout {
                     }
                 }
 
-                Image {
+                IconImage {
                     anchors.fill: parent
                     visible: !popup.hasImage && popup.modelData.appIcon !== ""
                     source: visible ? Quickshell.iconPath(popup.modelData.appIcon) : ""
-                    sourceSize: Qt.size(width, height)
                 }
 
                 IconText {
@@ -270,7 +269,7 @@ ColumnLayout {
                     color: Colors.textOnSurface
                 }
 
-                Image {
+                IconImage {
                     visible: popup.hasImage && popup.modelData.appIcon !== ""
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
@@ -279,8 +278,6 @@ ColumnLayout {
                     width: 18
                     height: 18
                     source: visible ? Quickshell.iconPath(popup.modelData.appIcon) : ""
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize: Qt.size(width, height)
                 }
             }
 

@@ -7,6 +7,8 @@ import Quickshell
 Singleton {
     id: root
 
+    readonly property string terminal: "kitty"
+
     // ------------------------------------------------------------------
     // Bar
     // ------------------------------------------------------------------

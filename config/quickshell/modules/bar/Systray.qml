@@ -1,5 +1,6 @@
 import QtQuick
 
+import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 
 import qs.config
@@ -78,13 +79,10 @@ Loader {
                     implicitWidth: root.iconSize
                     implicitHeight: root.iconSize
 
-                    Image {
+                    IconImage {
                         id: icon
                         anchors.fill: parent
                         source: trayItem.modelData.icon
-                        sourceSize: Qt.size(width, height)
-                        fillMode: Image.PreserveAspectFit
-                        asynchronous: true
                     }
 
                     IconText {

@@ -10,7 +10,7 @@ StyledRect {
     id: root
 
     readonly property int dotSize: Config.barHeight - Config.spacingS * 2
-    readonly property int slotSize: Config.barHeight - Config.spacingXS * 2   // active indicator size
+    readonly property int slotSize: Config.barHeight - Config.spacingXS * 2
     readonly property real targetWidth: Math.max(contentRow.implicitWidth + Config.spacingXS * 2, Config.barHeight)
 
     property real lastTarget: targetWidth

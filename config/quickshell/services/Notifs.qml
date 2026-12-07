@@ -32,7 +32,11 @@ Singleton {
 
         onNotification: notif => {
             notif.tracked = true;
+
             // TODO: Ignore when on DND
+            if (GameMode.enabled)
+                return;
+
             root.showPopup(notif);
             notif.closed.connect(() => root.hidePopup(notif));
         }
