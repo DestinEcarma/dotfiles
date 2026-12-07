@@ -6,12 +6,14 @@ Shell:
 - [x] Add bluetooth detials
 - [x] Add audio control panel
 - [x] Add system tray context menu
-- [ ] Add notification popup
+- [x] Add notification popup
+- [x] Add calculator
+- [x] Add clipboard launcher
+- [x] Move launcher to island
 - [ ] Add media player
-- [ ] Add clipboard launcher
 - [ ] Add notification center
 - [ ] Add wallpaper changer
-- [ ] Move launcher to island
+- [ ] Add polkit agent
 
 Optional:
 
