@@ -16,6 +16,8 @@ ShellRoot {
         Notifs;
         Launcher;
         BluetoothAgent;
+        PolkitAgent;
+        Pinentry;
 
         Wallpapers.refresh();
     }

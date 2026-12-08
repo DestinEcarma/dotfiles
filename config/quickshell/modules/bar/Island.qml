@@ -20,10 +20,12 @@ StyledRect {
     readonly property bool open: activeKeys.length > 0
     readonly property bool pairingActive: BluetoothAgent.request !== null
     readonly property bool pskActive: WifiPrompt.network !== null
+    readonly property bool polkitActive: PolkitAgent.active
+    readonly property bool pinenetryActive: Pinentry.active
     readonly property bool hasPopups: Notifs.popups.length > 0
-    readonly property bool exclusive: has("pairing") || has("psk") || has("launcher")
+    readonly property bool exclusive: has("launcher") || has("pinentry") || has("polkit") || has("pairing") || has("psk")
 
-    readonly property list<IslandSlot> allSlots: [notifSlot, ccSlot, osdSlot, launcherSlot, pairingSlot, pskSlot]
+    readonly property list<IslandSlot> allSlots: [pinentrySlot, polkitSlot, notifSlot, ccSlot, osdSlot, launcherSlot, pairingSlot, pskSlot]
     readonly property list<IslandSlot> slots: allSlots.filter(s => !s.modal)
     readonly property list<IslandSlot> modalSlots: allSlots.filter(s => s.modal)
 
@@ -131,6 +133,8 @@ StyledRect {
         setActive("pairing", pairingActive);
         setActive("psk", pskActive);
         setActive("notification", hasPopups);
+        setActive("polkit", polkitActive);
+        setActive("pinentry", pinenetryActive);
     }
 
     onTargetWidthChanged: {
@@ -164,6 +168,8 @@ StyledRect {
     onHasPopupsChanged: setActive("notification", hasPopups)
     onPairingActiveChanged: setActive("pairing", pairingActive)
     onPskActiveChanged: setActive("psk", pskActive)
+    onPolkitActiveChanged: setActive("polkit", polkitActive)
+    onPinenetryActiveChanged: setActive("pinentry", pinenetryActive)
 
     IslandSlot {
         id: notifSlot
@@ -229,6 +235,30 @@ StyledRect {
 
         content: Component {
             PskDialog {
+                z: 1000
+            }
+        }
+    }
+
+    IslandSlot {
+        id: polkitSlot
+        key: "polkit"
+        modal: true
+
+        content: Component {
+            PolkitDialog {
+                z: 1000
+            }
+        }
+    }
+
+    IslandSlot {
+        id: pinentrySlot
+        key: "pinentry"
+        modal: true
+
+        content: Component {
+            PinentryDialog {
                 z: 1000
             }
         }

@@ -11,11 +11,12 @@ Shell:
 - [x] Add clipboard launcher
 - [x] Move launcher to island
 - [x] Add wallpaper changer
+- [x] Add polkit agent
 - [ ] Add media player
 - [ ] Add notification center
-- [ ] Add polkit agent
 
 Optional:
 
-- [ ] Add calendar
 - [x] Add monitoring (cpu usage/cpu temp, ram)
+- [ ] Add calendar
+- [ ] Add StyledListView with animations

@@ -13,8 +13,8 @@ CardColumn {
 
     property string errorText: ""
 
-    readonly property WifiNetwork network: WifiPrompt.network
-    readonly property WifiDevice wifiDevice: WifiPrompt.wifiDevice
+    property WifiNetwork network: WifiPrompt.network
+    property WifiDevice wifiDevice: WifiPrompt.wifiDevice
     readonly property bool connecting: network?.state === ConnectionState.Connecting
     readonly property int minPskLength: network?.security === WifiSecurityType.Sae ? 1 : 8
     readonly property bool validPsk: pskField.text.length >= minPskLength && pskField.text.length <= 63
@@ -34,6 +34,31 @@ CardColumn {
 
     width: 300
     margins: Config.spacingS
+
+    onNetworkChanged: {
+        if (!network)
+            return;
+        pskField.clear();
+        errorText = "";
+        errorTimer.stop();
+        Qt.callLater(focusInput);
+    }
+
+    Binding {
+        target: root
+        property: "network"
+        value: WifiPrompt.network
+        when: WifiPrompt.network !== null
+        restoreMode: Binding.RestoreNone
+    }
+
+    Binding {
+        target: root
+        property: "wifiDevice"
+        value: WifiPrompt.wifiDevice
+        when: WifiPrompt.network !== null
+        restoreMode: Binding.RestoreNone
+    }
 
     Connections {
         target: root.network
