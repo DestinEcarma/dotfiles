@@ -195,8 +195,8 @@ return {
 
             -- Quickfix
             { "<leader>q", function() require("quicker").toggle() end, desc = "Toggle Quickfix" },
-            { "<M-l>", "<cmd>cnext<cr>", desc = "Next Quickfix" },
-            { "<M-h>", "<cmd>cprev<cr>", desc = "Prev Quickfix" },
+            { "<M-l>", "<cmd>cnext<cr>zz", desc = "Next Quickfix" },
+            { "<M-h>", "<cmd>cprev<cr>zz", desc = "Prev Quickfix" },
 
             -- Session
             { "<leader>ss", function() require("local.sessions").save_session() end, desc = "Save Session", },

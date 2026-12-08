@@ -42,6 +42,7 @@ Slider {
 
             Behavior on width {
                 enabled: !GameMode.enabled
+
                 Anim {
                     easing: Config.easingStandard
                 }

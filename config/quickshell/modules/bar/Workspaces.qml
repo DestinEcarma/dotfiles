@@ -77,13 +77,6 @@ StyledRect {
                         height: root.dotSize
                         radius: height / 2
                         color: hoverHandler.hovered && !slot.isActive ? Colors.primaryContainer : Colors.surfaceContainerHighest
-
-                        Behavior on color {
-                            enabled: !GameMode.enabled
-                            ColorAnimation {
-                                duration: 150
-                            }
-                        }
                     }
 
                     HoverHandler {
@@ -120,6 +113,7 @@ StyledRect {
 
     Behavior on indRight {
         enabled: !GameMode.enabled
+
         NumberAnimation {
             duration: root.movingRight ? Config.animationFast : Config.animationSlow
             easing: Config.easingStandard
@@ -128,6 +122,7 @@ StyledRect {
 
     Behavior on indLeft {
         enabled: !GameMode.enabled
+
         NumberAnimation {
             duration: root.movingRight ? Config.animationSlow : Config.animationFast
             easing: Config.easingStandard

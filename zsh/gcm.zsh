@@ -68,7 +68,7 @@ gcm() {
     setopt local_options local_traps no_monitor no_notify
 
     local mode=diff
-    local model=${GCM_MODEL:gemini-3.5-flash-lite}
+    local model=${GCM_MODEL:-gemini-3.5-flash-lite}
     local guide=""
     local max_chars=${GCM_MAX_CHARS:-60000}
     local usage='Usage: gcm [diff|compact|summary] [-m MODEL] [-g GUIDE]'

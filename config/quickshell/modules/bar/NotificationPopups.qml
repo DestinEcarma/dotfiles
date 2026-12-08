@@ -229,8 +229,10 @@ ColumnLayout {
                 }
 
                 Behavior on width {
-                    NumberAnimation {
-                        duration: 50
+                    enabled: !GameMode.enabled
+
+                    Anim {
+                        easing: Config.easingStandard
                     }
                 }
             }
