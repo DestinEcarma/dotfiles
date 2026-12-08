@@ -106,7 +106,6 @@ CardColumn {
     Keys.onReturnPressed: accept()
     Keys.onEnterPressed: accept()
 
-    // Keep showing the last request while the card animates out
     Binding {
         target: root
         property: "req"

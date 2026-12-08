@@ -98,8 +98,8 @@ Base {
                     color: "transparent"
 
                     Image {
-                        anchors.fill: parent
                         source: row.decoded && row.modelData.isImage ? "file://" + row.modelData.file : ""
+                        anchors.fill: parent
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         cache: false
