@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.Mpris
+
+import Quickshell
 import Quickshell.Widgets
+import Quickshell.Services.Mpris
 
 import qs.config
 import qs.components
@@ -32,12 +34,26 @@ ClippingCardColumn {
     Layout.fillWidth: true
     spacing: Config.spacingM
 
-    Component.onCompleted: selected = Players.list.find(p => p.isPlaying) ?? null
+    Component.onCompleted: {
+        selected = Players.list.find(p => p.isPlaying) ?? null;
+
+        if (root.player && root.player.isPlaying)
+            root.player.positionChanged();
+    }
+
+    Connections {
+        target: IslandState
+
+        function onControlCenterOpenChanged() {
+            if (IslandState.controlCenterOpen && root.player && root.player.isPlaying)
+                root.player.positionChanged();
+        }
+    }
 
     Timer {
         interval: 1000
         repeat: true
-        running: root.visible && root.player && root.player.isPlaying
+        running: IslandState.controlCenterOpen && root.visible && root.player.isPlaying
         onTriggered: root.player.positionChanged()
     }
 
@@ -68,7 +84,10 @@ ClippingCardColumn {
                 textPixelSize: Config.fontSizeS
                 primary: current
 
-                tapHandler.onTapped: root.selected = modelData
+                tapHandler.onTapped: {
+                    track.setSeeking();
+                    root.selected = modelData;
+                }
             }
         }
     }
@@ -118,26 +137,28 @@ ClippingCardColumn {
             spacing: Config.spacingXS
 
             Repeater {
-                model: [
-                    {
-                        icon: "skip_previous",
-                        action: "prev"
-                    },
-                    {
-                        icon: root.player && root.player.isPlaying ? "pause" : "play_arrow",
-                        action: "toggle"
-                    },
-                    {
-                        icon: "skip_next",
-                        action: "next"
-                    }
-                ]
+                model: ScriptModel {
+                    values: [
+                        {
+                            icon: "skip_previous",
+                            action: "prev"
+                        },
+                        {
+                            icon: root.player && root.player.isPlaying ? "pause" : "play_arrow",
+                            action: "toggle"
+                        },
+                        {
+                            icon: "skip_next",
+                            action: "next"
+                        }
+                    ]
+                }
 
                 Item {
                     required property var modelData
+
                     width: Config.iconSizeM
                     height: Config.iconSizeM
-                    opacity: enabledState ? 1 : 0.35
 
                     readonly property bool enabledState: {
                         if (!root.player)
@@ -153,7 +174,13 @@ ClippingCardColumn {
                         anchors.centerIn: parent
                         anchors.verticalCenterOffset: 1
                         text: parent.modelData.icon
-                        color: Colors.textOnSurface
+                        color: parent.enabledState ? Colors.textOnSurface : Colors.textOnSurfaceVariant
+                        opacity: parent.enabledState ? 1 : 0.6
+
+                        Behavior on opacity {
+                            enabled: !GameMode.enabled
+                            Anim {}
+                        }
                     }
 
                     HoverHandler {
@@ -165,11 +192,14 @@ ClippingCardColumn {
 
                         onTapped: {
                             const a = parent.modelData.action;
-                            if (a === "prev")
+
+                            if (a === "prev") {
+                                track.setSeeking();
                                 root.player.previous();
-                            else if (a === "next")
+                            } else if (a === "next") {
+                                track.setSeeking();
                                 root.player.next();
-                            else
+                            } else
                                 root.player.togglePlaying();
                         }
                     }
@@ -185,10 +215,16 @@ ClippingCardColumn {
 
         Item {
             id: track
+
+            property bool seeking: false
+
+            function setSeeking() {
+                track.seeking = true;
+                seekReset.restart();
+            }
+
             Layout.fillWidth: true
             height: 14
-
-            readonly property real ratio: root.player && root.player.length > 0 ? Math.min(1, root.player.position / root.player.length) : 0
 
             StyledRect {
                 anchors.verticalCenter: parent.verticalCenter
@@ -198,20 +234,42 @@ ClippingCardColumn {
                 color: Colors.surfaceContainerHighest
 
                 StyledRect {
-                    width: parent.width * track.ratio
+                    readonly property real ratio: root.player && root.player.length > 0 ? Math.min(1, root.player.position / root.player.length) : 0
+
+                    width: parent.width * ratio
                     height: parent.height
                     radius: 2
                     color: Colors.secondary
+
+                    Behavior on width {
+                        enabled: !GameMode.enabled && IslandState.controlCenterOpen
+
+                        Anim {
+                            duration: track.seeking ? Config.animationFast : 1000
+                            easing: track.seeking ? Config.easingStandard : Easing.Linear
+                        }
+                    }
                 }
             }
 
-            MouseArea {
-                anchors.fill: parent
-                enabled: root.player && root.player.canSeek
+            HoverHandler {
                 cursorShape: Qt.PointingHandCursor
-                onClicked: mouse => {
-                    root.player.position = (mouse.x / width) * root.player.length;
+            }
+
+            TapHandler {
+                enabled: root.player && root.player.canSeek
+
+                onTapped: eventPoint => {
+                    track.setSeeking();
+                    const ratio = Math.max(0, Math.min(1, eventPoint.pressPosition.x / track.width));
+                    root.player.position = ratio * root.player.length;
                 }
+            }
+
+            Timer {
+                id: seekReset
+                interval: Config.animationFast
+                onTriggered: track.seeking = false
             }
         }
 
