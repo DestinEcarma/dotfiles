@@ -12,6 +12,8 @@ QtObject {
     property string placeholder: "Search…"
     property string emptyText: "No results"
 
+    property string layout: "list"
+    property int visibleCount: 7
     property int defaultIndex: 0
     property int currentIndex: -1
     readonly property var current: currentIndex >= 0 ? (results[currentIndex] ?? null) : null

@@ -9,7 +9,7 @@ Singleton {
     id: root
 
     readonly property int maxHistory: 100
-    readonly property int debounceMs: 250
+    readonly property int debounceMs: 50
     readonly property int maxTextLines: 12
 
     property var extraArgs: []
@@ -214,6 +214,10 @@ Singleton {
 
     function clearHistory() {
         store.history = [];
+    }
+
+    function remove(entry) {
+        store.history = history.filter(h => !(h.expr === entry.expr && h.value === entry.value));
     }
 
     // ---------- plumbing objects ----------

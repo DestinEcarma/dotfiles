@@ -15,5 +15,7 @@ ShellRoot {
         GameMode;
         Notifs;
         Launcher;
+
+        Wallpapers.refresh();
     }
 }

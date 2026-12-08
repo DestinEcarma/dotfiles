@@ -20,7 +20,7 @@ Base {
     defaultIndex: -1
     results: Calc.history
 
-    wantedHeight: Math.min(results.length, 7) * rowHeight
+    wantedHeight: Math.min(results.length, visibleCount) * rowHeight
 
     onQueryChanged: if (active)
         Calc.evaluate(query)
@@ -33,6 +33,7 @@ Base {
             if (!Calc.ready)
                 return;
 
+            Calc.evaluate(query);
             Calc.copy({
                 value: Calc.value
             });
@@ -48,6 +49,29 @@ Base {
 
         Calc.copy(entry);
         Launcher.close();
+    }
+
+    function handleKey(event, index) {
+        if (index < 0)
+            return false;
+
+        const ctrl = event.modifiers & Qt.ControlModifier;
+
+        if (ctrl && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_D) {
+            Calc.clearHistory();
+            return true;
+        }
+
+        if (ctrl && event.key === Qt.Key_D) {
+            const entry = results[index];
+
+            if (entry)
+                Calc.remove(entry);
+
+            return true;
+        }
+
+        return false;
     }
 
     header: Component {
@@ -70,7 +94,7 @@ Base {
                 elide: Text.ElideRight
             }
 
-            Text {
+            StyledText {
                 Layout.fillWidth: true
 
                 text: {

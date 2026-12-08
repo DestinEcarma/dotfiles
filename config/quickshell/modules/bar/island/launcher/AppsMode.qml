@@ -18,7 +18,7 @@ Base {
     emptyText: "No apps found"
 
     results: Apps.search(query)
-    wantedHeight: Math.min(results.length, 7) * rowHeight
+    wantedHeight: Math.min(results.length, visibleCount) * rowHeight
 
     function accept(index) {
         const entry = results[index];

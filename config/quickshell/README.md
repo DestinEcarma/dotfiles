@@ -10,9 +10,9 @@ Shell:
 - [x] Add calculator
 - [x] Add clipboard launcher
 - [x] Move launcher to island
+- [x] Add wallpaper changer
 - [ ] Add media player
 - [ ] Add notification center
-- [ ] Add wallpaper changer
 - [ ] Add polkit agent
 
 Optional:

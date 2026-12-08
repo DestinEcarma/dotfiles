@@ -61,7 +61,6 @@ Singleton {
     }
 
     function reload() {
-        console.log("reload");
         colorsFile.reload();
     }
 

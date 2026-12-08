@@ -50,9 +50,14 @@ Singleton {
     }
 
     GlobalShortcut {
-        appid: "quickshell"
         name: "clipboard"
         description: "Toggle clipboard history"
         onPressed: root.toggle("clipboard")
+    }
+
+    GlobalShortcut {
+        name: "wallpaper"
+        description: "Toggle wallpaper picker"
+        onPressed: root.toggle("wallpaper")
     }
 }

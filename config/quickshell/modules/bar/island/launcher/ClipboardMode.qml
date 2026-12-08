@@ -23,7 +23,7 @@ Base {
     results: Clipboard.search(query)
 
     wantedWidth: 640
-    wantedHeight: Math.min(Math.max(results.length, 3), 7) * rowHeight
+    wantedHeight: Math.min(results.length, visibleCount) * rowHeight
 
     onActiveChanged: if (active)
         Clipboard.refresh()
