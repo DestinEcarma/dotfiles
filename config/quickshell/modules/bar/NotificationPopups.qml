@@ -320,12 +320,16 @@ ColumnLayout {
                             anchors.centerIn: parent
                             text: "expand_more"
                             font.pixelSize: 18
-                            opacity: 0.7
+                            opacity: 0.6
+                            color: Colors.textOnSurfaceVariant
                             rotation: popup.expanded ? 180 : 0
 
                             Behavior on rotation {
                                 enabled: !GameMode.enabled
-                                Anim {}
+
+                                Anim {
+                                    easing: Config.easingStandard
+                                }
                             }
                         }
                     }

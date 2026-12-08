@@ -31,7 +31,7 @@ RowLayout {
             text: root.subtitle
             elide: Text.ElideRight
             font.pixelSize: Config.fontSizeS
-            opacity: 0.75
+            color: Colors.textOnSurfaceVariant
         }
     }
 

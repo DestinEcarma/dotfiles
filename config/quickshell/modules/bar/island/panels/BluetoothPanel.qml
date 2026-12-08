@@ -196,9 +196,8 @@ Item {
 
         StyledText {
             text: section.title
-            opacity: 0.75
-            color: Colors.textOnSurface
             font.bold: true
+            color: Colors.textOnSurfaceVariant
             leftPadding: Config.spacingS
         }
 
@@ -244,7 +243,7 @@ Item {
             visible: root.statusText !== ""
             text: root.statusText
             font.pixelSize: Config.fontSizeS
-            opacity: 0.75
+            color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter
         }
 
@@ -274,9 +273,8 @@ Item {
 
                     StyledText {
                         text: root.discovering ? "Scanning" : "Scan for devices"
-                        opacity: 0.75
-                        color: Colors.textOnSurface
                         font.bold: true
+                        color: Colors.textOnSurfaceVariant
                         leftPadding: Config.spacingS
                     }
 
@@ -309,7 +307,7 @@ Item {
                 visible: root.discovering && root.scannedDevices.length === 0
                 text: "No devices found yet…"
                 font.pixelSize: Config.fontSizeS
-                opacity: 0.5
+                color: Colors.textOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
 
@@ -317,7 +315,7 @@ Item {
                 visible: root.noDevices
                 text: "No devices yet. Scan to look for nearby ones."
                 font.pixelSize: Config.fontSizeS
-                opacity: 0.5
+                color: Colors.textOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
 

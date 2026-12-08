@@ -9,7 +9,6 @@ import Quickshell.Bluetooth
 Singleton {
     id: root
 
-    property bool enabled: true
     property string helperPath: Quickshell.shellPath("scripts/bluetooth-agent.py")
 
     readonly property bool ready: internal.ready
@@ -71,7 +70,7 @@ Singleton {
         id: agentProcess
 
         command: ["python3", root.helperPath]
-        running: root.enabled
+        running: true
         stdinEnabled: true
 
         stdout: SplitParser {

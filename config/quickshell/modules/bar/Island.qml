@@ -19,8 +19,15 @@ StyledRect {
 
     readonly property bool open: activeKeys.length > 0
     readonly property bool pairingActive: BluetoothAgent.request !== null
+    readonly property bool pskActive: WifiPrompt.network !== null
     readonly property bool hasPopups: Notifs.popups.length > 0
+    readonly property bool exclusive: has("pairing") || has("psk") || has("launcher")
 
+    readonly property list<IslandSlot> allSlots: [notifSlot, ccSlot, osdSlot, launcherSlot, pairingSlot, pskSlot]
+    readonly property list<IslandSlot> slots: allSlots.filter(s => !s.modal)
+    readonly property list<IslandSlot> modalSlots: allSlots.filter(s => s.modal)
+
+    readonly property IslandSlot modalSlot: modalSlots.find(s => has(s.key)) ?? null
     readonly property IslandSlot base: {
         let best = null;
 
@@ -34,70 +41,37 @@ StyledRect {
         return best;
     }
 
-    readonly property IslandSlot modalSlot: slots.find(s => s.modal && has(s.key)) ?? null
-
-    readonly property var slots: [notifSlot, ccSlot, osdSlot, pairingSlot, launcherSlot]
-
     readonly property real maxContentWidth: maxOf(item => item.implicitWidth)
     readonly property real maxContentHeight: maxOf(item => item.implicitHeight)
-
     readonly property real targetWidth: open ? expandedContent.implicitWidth : idleContent.implicitWidth
     readonly property real targetHeight: open ? expandedContent.implicitHeight : idleContent.implicitHeight
 
-    width: implicitWidth
-    height: implicitHeight
-    radius: open ? Config.radiusL : idleContent.implicitHeight / 2
-
-    function syncNotifications() {
-        if (hasPopups)
-            request("notification");
-        else
-            release("notification");
-    }
-
     function slotFor(key) {
-        return slots.find(s => s.key === key) ?? null;
+        return allSlots.find(s => s.key === key) ?? null;
     }
 
     function has(key) {
         return activeKeys.includes(key);
     }
 
-    function request(key) {
-        const slot = slotFor(key);
-
-        if (!slot || has(key))
-            return;
-
-        let next = activeKeys;
-
+    function canRequest(slot) {
         if (slot.modal)
-            next = next.filter(k => slotFor(k).allowsModal);
-        else {
-            if (modalSlot && !slot.allowsModal)
-                return;
-            if (slot.temporary && base && base.priority > slot.priority)
-                return;
-
-            next = next.filter(k => {
-                const o = slotFor(k);
-
-                if (o.modal)
-                    return true;
-                if (slot.temporary)
-                    return !o.temporary;
-
-                return false;
-            });
-        }
-
-        activeKeys = next.concat([key]);
+            return true;
+        if (modalSlot && !slot.allowsModal)
+            return false;
+        if (slot.temporary && base && base.priority > slot.priority)
+            return false;
+        return true;
     }
 
-    function release(key) {
-        if (has(key))
-            activeKeys = activeKeys.filter(k => k !== key);
+    function survives(slot, other) {
+        if (slot.modal)
+            return other.allowsModal;
+        if (other.modal)
+            return true;
+        return slot.temporary && !other.temporary;
     }
+
     function maxOf(getter) {
         let max = 0;
 
@@ -109,6 +83,54 @@ StyledRect {
         }
 
         return max;
+    }
+
+    function request(key) {
+        const slot = slotFor(key);
+        if (!slot || has(key) || !canRequest(slot))
+            return;
+
+        activeKeys = activeKeys.filter(k => survives(slot, slotFor(k))).concat([key]);
+    }
+
+    function release(key) {
+        if (has(key))
+            activeKeys = activeKeys.filter(k => k !== key);
+    }
+
+    function setActive(key, on) {
+        if (on)
+            request(key);
+        else
+            release(key);
+    }
+
+    function syncNotifications() {
+        if (hasPopups)
+            request("notification");
+        else
+            release("notification");
+    }
+
+    function restoreFocus() {
+        if (modalSlot) {
+            modalSlot.item?.item?.focusInput();
+        } else if (has("launcher")) {
+            launcherSlot.item?.item?.focusInput();
+        }
+    }
+
+    width: implicitWidth
+    height: implicitHeight
+    radius: open ? Config.radiusL : idleContent.implicitHeight / 2
+
+    Component.onCompleted: {
+        implicitWidth = targetWidth;
+        implicitHeight = targetHeight;
+
+        setActive("pairing", pairingActive);
+        setActive("psk", pskActive);
+        setActive("notification", hasPopups);
     }
 
     onTargetWidthChanged: {
@@ -131,24 +153,17 @@ StyledRect {
         implicitHeight = targetHeight;
     }
 
-    onHasPopupsChanged: syncNotifications()
-
     onActiveKeysChanged: {
         if (hasPopups && !has("notification"))
             Qt.callLater(syncNotifications);
+
+        if (exclusive)
+            Qt.callLater(restoreFocus);
     }
 
-    onPairingActiveChanged: pairingActive ? request("pairing") : release("pairing")
-
-    Component.onCompleted: {
-        implicitWidth = targetWidth;
-        implicitHeight = targetHeight;
-
-        if (pairingActive)
-            request("pairing");
-
-        syncNotifications();
-    }
+    onHasPopupsChanged: setActive("notification", hasPopups)
+    onPairingActiveChanged: setActive("pairing", pairingActive)
+    onPskActiveChanged: setActive("psk", pskActive)
 
     IslandSlot {
         id: notifSlot
@@ -186,38 +201,36 @@ StyledRect {
     }
 
     IslandSlot {
-        id: pairingSlot
-        key: "pairing"
-        modal: true
-
-        content: Component {
-            PairingDialog {
-                backdrop: root.base !== null
-                z: 1000
-            }
-        }
-    }
-
-    IslandSlot {
         id: launcherSlot
         key: "launcher"
         priority: 60
-        allowsModal: true
 
         content: Component {
             LauncherContent {}
         }
     }
 
-    Connections {
-        target: Launcher
+    IslandSlot {
+        id: pairingSlot
+        key: "pairing"
+        modal: true
 
-        function onOpened() {
-            root.request("launcher");
+        content: Component {
+            PairingDialog {
+                z: 1000
+            }
         }
+    }
 
-        function onClosed() {
-            root.release("launcher");
+    IslandSlot {
+        id: pskSlot
+        key: "psk"
+        modal: true
+
+        content: Component {
+            PskDialog {
+                z: 1000
+            }
         }
     }
 
@@ -246,21 +259,49 @@ StyledRect {
             Repeater {
                 model: root.slots
 
-                delegate: Loader {
+                delegate: SlotLoader {
                     required property IslandSlot modelData
 
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    z: modelData.modal ? 1000 : 0
-                    active: root.has(modelData.key) || modelData.warm || opacity > 0
-                    sourceComponent: modelData.content
-                    opacity: root.has(modelData.key) ? 1 : 0
-                    visible: opacity > 0
-                    Component.onCompleted: modelData.item = this
+                    slot: modelData
+                    shown: root.has(modelData.key)
+                    enabled: root.modalSlot === null
+                }
+            }
+        }
+    }
 
-                    Behavior on opacity {
-                        enabled: !GameMode.enabled
-                        Anim {}
-                    }
+    Item {
+        anchors.fill: parent
+        visible: opacity > 0
+        opacity: root.modalSlot !== null ? 1 : 0
+        enabled: root.modalSlot !== null
+
+        Behavior on opacity {
+            enabled: !GameMode.enabled
+            Anim {}
+        }
+
+        StyledRect {
+            anchors.fill: parent
+            radius: root.radius
+            opacity: 0.5
+        }
+
+        ClippingRectangle {
+            anchors.fill: parent
+            anchors.margins: Config.spacingM
+            anchors.topMargin: Config.barHeight
+            radius: Config.radiusM
+            color: "transparent"
+
+            Repeater {
+                model: root.modalSlots
+
+                delegate: SlotLoader {
+                    required property IslandSlot modelData
+
+                    slot: modelData
+                    shown: root.has(modelData.key)
                 }
             }
         }
@@ -279,6 +320,7 @@ StyledRect {
     }
 
     TapHandler {
+        gesturePolicy: TapHandler.WithinBounds
         onTapped: if (!open)
             root.request("controlCenter")
     }
@@ -289,6 +331,18 @@ StyledRect {
 
         onTriggered: if (root.base)
             root.release(root.base.key)
+    }
+
+    Connections {
+        target: Launcher
+
+        function onOpened() {
+            root.request("launcher");
+        }
+
+        function onClosed() {
+            root.release("launcher");
+        }
     }
 
     Connections {

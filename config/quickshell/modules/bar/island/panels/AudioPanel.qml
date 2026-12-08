@@ -7,6 +7,7 @@ import Quickshell.Services.Pipewire
 import qs.config
 import qs.components
 import qs.utils
+import qs.services
 import qs.modules.bar.components
 
 Item {
@@ -111,9 +112,8 @@ Item {
 
                 StyledText {
                     text: section.title
-                    opacity: 0.75
-                    color: Colors.textOnSurface
                     font.bold: true
+                    color: Colors.textOnSurfaceVariant
                     leftPadding: Config.spacingS
                 }
 
@@ -123,15 +123,25 @@ Item {
                     text: AudioHelper.deviceLabel(section.current)
                     elide: Text.ElideRight
                     font.pixelSize: Config.fontSizeS
-                    opacity: 0.75
+                    color: Colors.textOnSurfaceVariant
                     rightPadding: section.devices.length === 1 ? Config.spacingS : 0
                 }
 
                 IconText {
                     visible: section.canExpand
-                    text: section.expanded ? "expand_less" : "expand_more"
+                    text: "expand_more"
                     font.pixelSize: Config.iconSizeXS
-                    opacity: 0.75
+                    color: Colors.textOnSurfaceVariant
+                    opacity: 0.6
+                    rotation: section.expanded ? 180 : 0
+
+                    Behavior on rotation {
+                        enabled: !GameMode.enabled
+
+                        Anim {
+                            easing: Config.easingStandard
+                        }
+                    }
                 }
 
                 HoverHandler {
@@ -196,7 +206,7 @@ Item {
             visible: root.statusText !== ""
             text: root.statusText
             font.pixelSize: Config.fontSizeS
-            opacity: 0.75
+            color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter
         }
 
@@ -221,9 +231,8 @@ Item {
 
             StyledText {
                 text: "Applications"
-                opacity: 0.75
-                color: Colors.textOnSurface
                 font.bold: true
+                color: Colors.textOnSurfaceVariant
                 leftPadding: Config.spacingS
             }
 
@@ -237,7 +246,7 @@ Item {
             visible: root.apps.length === 0
             text: "Nothing is playing audio"
             font.pixelSize: Config.fontSizeS
-            opacity: 0.5
+            color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter
         }
     }

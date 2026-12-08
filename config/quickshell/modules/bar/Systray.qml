@@ -89,7 +89,6 @@ Loader {
                         anchors.centerIn: parent
                         visible: trayItem.modelData.icon === "" || icon.status === Image.Error
                         text: "apps"
-                        opacity: 0.75
                     }
 
                     MouseArea {

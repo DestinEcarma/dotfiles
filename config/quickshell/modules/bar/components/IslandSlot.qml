@@ -10,5 +10,5 @@ QtObject {
     property bool hoverKeepsOpen: false
     property bool warm: false
     property Component content
-    property Item item: null
+    property Loader item: null
 }

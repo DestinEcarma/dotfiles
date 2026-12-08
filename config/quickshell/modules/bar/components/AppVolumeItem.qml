@@ -37,8 +37,7 @@ CardColumn {
             text: root.mediaName
             elide: Text.ElideRight
             font.pixelSize: Config.fontSizeS
-            opacity: 0.75
-            color: Colors.textOnSurface
+            color: Colors.textOnSurfaceVariant
         }
     }
 

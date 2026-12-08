@@ -16,7 +16,7 @@ TextField {
     topPadding: Config.spacingS
     bottomPadding: Config.spacingS
 
-    background: Rectangle {
+    background: StyledRect {
         color: Colors.surfaceContainerHigh
         radius: Config.radiusM
     }

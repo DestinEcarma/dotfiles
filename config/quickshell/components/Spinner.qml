@@ -6,7 +6,7 @@ IconText {
     id: root
     text: "progress_activity"
     font.pixelSize: Config.iconSizeXS
-    opacity: 0.75
+    color: Colors.textOnSurfaceVariant
 
     RotationAnimator on rotation {
         from: 0

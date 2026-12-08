@@ -42,7 +42,6 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         text: root.label
         font.pixelSize: Config.fontSizeS
-        color: Colors.textOnSurface
-        opacity: 0.75
+        color: Colors.textOnSurfaceVariant
     }
 }

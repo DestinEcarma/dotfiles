@@ -39,7 +39,14 @@ Base {
     }
 
     function handleKey(event, index) {
-        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_D) {
+        const ctrl = event.modifiers & Qt.ControlModifier;
+
+        if (ctrl && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_D) {
+            Clipboard.wipe();
+            return true;
+        }
+
+        if (ctrl && event.key === Qt.Key_D) {
             const entry = results[index];
 
             if (entry)
@@ -128,6 +135,15 @@ Base {
                 onEntered: row.ListView.view.currentIndex = row.index
                 onClicked: root.accept(row.index)
             }
+        }
+    }
+
+    footer: Component {
+        StyledText {
+            horizontalAlignment: Text.AlignHCenter
+            text: "ctrl+d Delete | ctrl+shift+d Clear histroy"
+            color: Colors.textOnSurfaceVariant
+            font.pixelSize: Config.fontSizeS
         }
     }
 }

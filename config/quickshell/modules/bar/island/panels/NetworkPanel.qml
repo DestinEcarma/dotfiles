@@ -101,34 +101,6 @@ Item {
             values: list.networks
         }
 
-        add: Transition {
-            enabled: !GameMode.enabled
-            NumberAnimation {
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: 150
-            }
-        }
-
-        remove: Transition {
-            enabled: !GameMode.enabled
-            NumberAnimation {
-                property: "opacity"
-                to: 0
-                duration: 100
-            }
-        }
-
-        displaced: Transition {
-            enabled: !GameMode.enabled
-            NumberAnimation {
-                property: "y"
-                duration: 150
-                easing.type: Easing.OutCubic
-            }
-        }
-
         delegate: NetworkItem {
             height: list.rowHeight
             busy: list.busy
@@ -163,9 +135,9 @@ Item {
 
         StyledText {
             visible: root.statusText !== ""
-            text: root.statusText
+            text: console.log(root.statusText) ?? root.statusText
             font.pixelSize: Config.fontSizeS
-            opacity: 0.75
+            color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter
         }
 
@@ -186,16 +158,15 @@ Item {
 
                 StyledText {
                     text: "Known networks"
-                    opacity: 0.75
-                    color: Colors.textOnSurface
                     font.bold: true
+                    color: Colors.textOnSurfaceVariant
                     leftPadding: Config.spacingS
                 }
 
                 NetworkList {
                     networks: root.knownNetworks
                     visibleRows: 3
-                    onSecretRequested: network => pskDialog.open(network)
+                    onSecretRequested: network => WifiPrompt.open(network)
                     onInfoRequested: network => root.detailNetwork = network
                 }
             }
@@ -209,9 +180,8 @@ Item {
 
                     StyledText {
                         text: root.scanning ? "Scanning" : "Scan available networks"
-                        opacity: 0.75
-                        color: Colors.textOnSurface
                         font.bold: true
+                        color: Colors.textOnSurfaceVariant
                         leftPadding: Config.spacingS
                     }
 
@@ -237,7 +207,7 @@ Item {
                     visible: root.scannerRequested || root.availableNetworks.length > 0
                     networks: root.availableNetworks
                     visibleRows: 5
-                    onSecretRequested: network => pskDialog.open(network)
+                    onSecretRequested: network => WifiPrompt.open(network)
                     onInfoRequested: network => root.detailNetwork = network
                 }
             }
@@ -246,7 +216,7 @@ Item {
                 visible: root.scannerRequested && root.availableNetworks.length === 0
                 text: "No networks found yet…"
                 font.pixelSize: Config.fontSizeS
-                opacity: 0.5
+                color: Colors.textOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
 
@@ -254,16 +224,9 @@ Item {
                 visible: root.noNetworks
                 text: "No networks found. Scan to look for nearby Wi‑Fi networks."
                 font.pixelSize: Config.fontSizeS
-                opacity: 0.5
+                color: Colors.textOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
         }
-    }
-
-    PskDialog {
-        id: pskDialog
-        anchors.fill: parent
-        z: 1000
-        wifiDevice: root.wifiDevice
     }
 }

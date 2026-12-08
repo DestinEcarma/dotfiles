@@ -1,7 +1,7 @@
 """A tray icon whose menu covers everything TrayMenuList renders.
 
-    python3 systray_test.py          normal menu
-    python3 systray_test.py --long   adds 40 items, to test scrolling
+    python3 systray.py          normal menu
+    python3 systray.py --long   adds 40 items, to test scrolling
 
 Needs PySide6 (pip install --user PySide6, or your distro's python-pyside6).
 Clicks and menu choices are printed to this terminal.

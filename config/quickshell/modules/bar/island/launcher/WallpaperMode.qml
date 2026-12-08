@@ -52,8 +52,6 @@ Base {
 
             readonly property bool selected: PathView.isCurrentItem
 
-            opacity: PathView.fade
-
             width: PathView.view.width / root.visibleCount
             height: PathView.view.height
 

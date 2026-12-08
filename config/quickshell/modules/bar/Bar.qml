@@ -27,7 +27,7 @@ Variants {
         }
 
         WlrLayershell.exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.keyboardFocus: Launcher.active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+        WlrLayershell.keyboardFocus: island.exclusive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
         WlrLayershell.layer: WlrLayer.Top
         color: "transparent"
         surfaceFormat.opaque: false

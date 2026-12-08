@@ -145,7 +145,7 @@ ItemDelegate {
                     visible: root.batteryVisible
                     text: BluetoothIcons.batteryIcon(root.modelData?.battery ?? 0)
                     font.pixelSize: Config.iconSizeS
-                    opacity: 0.75
+                    color: Colors.textOnSurfaceVariant
                 }
 
                 Spinner {
@@ -166,10 +166,11 @@ ItemDelegate {
                     implicitWidth: 24
                     implicitHeight: 24
                     text: "chevron_right"
+                    textColor: Colors.textOnSurfaceVariant
                     textPixelSize: Config.iconSizeS
                     opacity: 0.6
                     enabled: !root.modelData?.connected ?? false
-                    color: enabled && hovered ? Colors.surfaceContainerHighest : (root.hovered ? Colors.surfaceContainer : Colors.surfaceContainerLow)
+                    color: "transparent"
                     tapHandler.onTapped: root.detailsRequested(root.modelData)
                 }
             }
@@ -186,6 +187,7 @@ ItemDelegate {
     }
 
     background: StyledRect {
+        id: background
         radius: Config.radiusM
         color: root.hovered ? Colors.surfaceContainer : Colors.surfaceContainerLow
     }

@@ -20,9 +20,7 @@ StyledRect {
 
     RowLayout {
         id: rowContent
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.fill: parent
         anchors.margins: Config.spacingM
         spacing: Config.spacingXS
     }

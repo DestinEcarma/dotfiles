@@ -59,8 +59,7 @@ Item {
 
         StyledText {
             text: parent.value
-            opacity: 0.75
-            color: Colors.textOnSurface
+            color: Colors.textOnSurfaceVariant
         }
     }
 
@@ -76,8 +75,7 @@ Item {
 
             StyledText {
                 text: "Details"
-                opacity: 0.75
-                color: Colors.textOnSurface
+                color: Colors.textOnSurfaceVariant
                 font.bold: true
                 leftPadding: Config.spacingS
             }

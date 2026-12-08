@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Widgets
 
 import qs.config
+import qs.services
 import qs.components
 
 ColumnLayout {
@@ -89,9 +90,19 @@ ColumnLayout {
 
                     IconText {
                         visible: entry.modelData.hasChildren
-                        text: entry.expanded ? "expand_less" : "expand_more"
+                        text: "expand_more"
+                        opacity: 0.6
                         font.pixelSize: Config.iconSizeXS
-                        opacity: 0.75
+                        color: Colors.textOnSurfaceVariant
+                        rotation: entry.expanded ? 180 : 0
+
+                        Behavior on rotation {
+                            enabled: !GameMode.enabled
+
+                            Anim {
+                                easing: Config.easingStandard
+                            }
+                        }
                     }
                 }
 

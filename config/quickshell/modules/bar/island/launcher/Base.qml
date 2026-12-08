@@ -24,6 +24,7 @@ QtObject {
     property var results: []
     property Component delegate
     property Component header: null
+    property Component footer: null
 
     property real wantedWidth: 480
     property real wantedHeight: 0

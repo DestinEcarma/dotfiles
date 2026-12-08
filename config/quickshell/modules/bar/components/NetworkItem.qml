@@ -179,10 +179,11 @@ ItemDelegate {
                 implicitWidth: 24
                 implicitHeight: 24
                 text: "delete"
+                textColor: Colors.textOnSurfaceVariant
                 textPixelSize: Config.iconSizeS
                 opacity: (root.hovered || forgetButton.hovered) ? 1 : 0
                 enabled: opacity > 0 && !(root.modelData?.stateChanging ?? false)
-                color: hovered ? Colors.surfaceContainerHighest : (root.hovered ? Colors.surfaceContainer : Colors.surfaceContainerLow)
+                color: "transparent"
                 tapHandler.onTapped: root.modelData.forget()
 
                 Behavior on opacity {
@@ -195,6 +196,7 @@ ItemDelegate {
                 visible: root.modelData?.connected ?? false
                 text: "chevron_right"
                 font.pixelSize: Config.iconSizeS
+                color: Colors.textOnSurfaceVariant
                 opacity: 0.6
             }
         }

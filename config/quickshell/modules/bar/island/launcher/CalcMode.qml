@@ -58,6 +58,7 @@ Base {
         const ctrl = event.modifiers & Qt.ControlModifier;
 
         if (ctrl && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_D) {
+            console.log("clear history");
             Calc.clearHistory();
             return true;
         }
@@ -193,6 +194,16 @@ Base {
             TapHandler {
                 onTapped: root.accept(row.index)
             }
+        }
+    }
+
+    footer: Component {
+        StyledText {
+            horizontalAlignment: Text.AlignHCenter
+            text: "ctrl+d Delete | ctrl+shift+d Clear histroy"
+            color: Colors.textOnSurfaceVariant
+            font.pixelSize: Config.fontSizeS
+            visible: root.results.length > 0
         }
     }
 }

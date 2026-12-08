@@ -34,7 +34,7 @@ PACKAGES=(
 
     # Desktop
     kitty hyprland hyprpicker hyprshutdown hyprshot
-    quickshell matugen nautilus
+    quickshell matugen nautilus awww
 )
 
 # ------------------------------

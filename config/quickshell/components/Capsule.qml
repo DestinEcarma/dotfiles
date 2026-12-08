@@ -58,8 +58,7 @@ CardRow {
             visible: root.caption !== ""
             text: root.caption
             font.pixelSize: Config.fontSizeS
-            opacity: 0.75
-            color: Colors.textOnSurface
+            color: Colors.textOnSurfaceVariant
             Layout.fillWidth: true
             elide: Text.ElideRight
         }

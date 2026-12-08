@@ -33,6 +33,10 @@ Item {
         id: wallpaper
     }
 
+    function focusInput() {
+        input.forceActiveFocus();
+    }
+
     function move(dir) {
         if (view === carousel) {
             if (dir === "down" || dir === "right")
@@ -59,7 +63,7 @@ Item {
     function reset() {
         input.text = "";
         navigated = false;
-        list.currentIndex = mode.defaultIndex;
+        root.view.currentIndex = mode.defaultIndex;
         input.forceActiveFocus();
     }
 
@@ -74,7 +78,7 @@ Item {
     Binding {
         target: root.mode
         property: "currentIndex"
-        value: list.currentIndex
+        value: root.view.currentIndex
     }
 
     Component.onCompleted: input.forceActiveFocus()
@@ -120,7 +124,8 @@ Item {
 
                     Launcher.query = text;
                     root.navigated = false;
-                    list.currentIndex = root.mode.defaultIndex;
+                    root.view.currentIndex = root.mode.defaultIndex;
+                    console.log(root.view.currentIndex, root.mode.defaultIndex);
                 }
 
                 onAccepted: root.mode.accept(root.view.currentIndex)
@@ -167,17 +172,21 @@ Item {
 
             ListView {
                 id: list
+
+                readonly property bool active: root.view === list
+
                 anchors.fill: parent
                 visible: count > 0
                 clip: true
 
                 model: ScriptModel {
-                    values: root.view === list ? root.mode.results : []
+                    values: list.active ? root.mode.results : []
                 }
 
-                delegate: root.mode.delegate
+                delegate: active ? root.mode.delegate : null
                 keyNavigationEnabled: false
                 boundsBehavior: Flickable.StopAtBounds
+
                 onCountChanged: if (currentIndex >= 0 && count > 0)
                     currentIndex = Math.min(currentIndex, count - 1)
                 else
@@ -186,10 +195,13 @@ Item {
 
             PathView {
                 id: carousel
+
+                readonly property bool active: root.view === carousel
+
                 anchors.fill: parent
                 visible: count > 0
-                model: root.view === carousel ? root.mode.results : null
-                delegate: root.mode.delegate
+                model: active ? root.mode.results : null
+                delegate: active ? root.mode.delegate : null
                 interactive: false
 
                 pathItemCount: Math.min(count, root.mode.visibleCount)
@@ -198,39 +210,23 @@ Item {
                 highlightRangeMode: PathView.StrictlyEnforceRange
                 highlightMoveDuration: 250
 
-                onCountChanged: currentIndex = root.navigated ? Math.min(currentIndex, count - 1) : Math.min(root.mode.defaultIndex, count - 1)
-
                 path: Path {
                     startX: 0
                     startY: carousel.height / 2
 
-                    PathAttribute {
-                        name: "fade"
-                        value: 0
-                    }
                     PathLine {
                         x: carousel.width * 0.1
                         y: carousel.height / 2
                     }
-                    PathAttribute {
-                        name: "fade"
-                        value: 1
-                    }
+
                     PathLine {
                         x: carousel.width * 0.9
                         y: carousel.height / 2
                     }
-                    PathAttribute {
-                        name: "fade"
-                        value: 1
-                    }
+
                     PathLine {
                         x: carousel.width
                         y: carousel.height / 2
-                    }
-                    PathAttribute {
-                        name: "fade"
-                        value: 0
                     }
                 }
             }
@@ -254,10 +250,17 @@ Item {
 
         StyledText {
             visible: root.mode.results.length === 0
-            Layout.alignment: Qt.AlignCenter
+            Layout.alignment: Qt.AlignHCenter
             padding: Config.spacingL
             text: root.mode.emptyText
             color: Colors.textOnSurfaceVariant
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            active: root.mode.footer !== null && root.view.count > 0
+            visible: active
+            sourceComponent: root.mode.footer
         }
     }
 }
