@@ -12,7 +12,7 @@ Shell:
 - [x] Move launcher to island
 - [x] Add wallpaper changer
 - [x] Add polkit agent
-- [ ] Add media player
+- [x] Add media player
 - [ ] Add notification center
 
 Optional:

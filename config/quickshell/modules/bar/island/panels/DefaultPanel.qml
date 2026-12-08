@@ -36,5 +36,7 @@ Item {
         Volume {
             onActivated: root.audioRequested()
         }
+
+        MediaPlayer {}
     }
 }

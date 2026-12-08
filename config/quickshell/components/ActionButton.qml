@@ -5,6 +5,8 @@ import qs.config
 StyledRect {
     id: root
 
+    property alias rawText: styledText
+    property alias rawIcon: iconText
     property alias text: styledText.text
     property alias icon: iconText.text
     property alias textPixelSize: styledText.font.pixelSize
@@ -12,6 +14,7 @@ StyledRect {
     property bool primary: false
     property bool destructive: false
     property alias tapHandler: tapHandler
+
     property color textColor: {
         if (root.primary)
             return hoverHandler.hovered ? Colors.textOnSecondaryContainer : Colors.textOnSecondary;

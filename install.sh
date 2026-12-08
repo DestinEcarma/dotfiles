@@ -27,7 +27,7 @@ PACKAGES=(
     man-db tldr neovim tmux fastfetch cliphist libqalculate
 
     # Audio / media
-    playerctl wireplumber
+    playerctl wireplumber cava
 
     # Fonts
     inter-font ttf-cascadia-code-nerd ttf-material-symbols-variable

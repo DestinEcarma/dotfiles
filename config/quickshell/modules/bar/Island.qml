@@ -158,6 +158,8 @@ StyledRect {
     }
 
     onActiveKeysChanged: {
+        IslandState.controlCenterOpen = has("controlCenter");
+
         if (hasPopups && !has("notification"))
             Qt.callLater(syncNotifications);
 
