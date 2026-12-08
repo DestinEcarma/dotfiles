@@ -129,11 +129,13 @@ Base {
                 }
             }
 
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                onEntered: row.ListView.view.currentIndex = row.index
-                onClicked: root.accept(row.index)
+            HoverHandler {
+                onHoveredChanged: if (hovered)
+                    row.ListView.view.currentIndex = row.index
+            }
+
+            TapHandler {
+                onTapped: root.accept(row.index)
             }
         }
     }

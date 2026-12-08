@@ -125,7 +125,6 @@ Item {
                     Launcher.query = text;
                     root.navigated = false;
                     root.view.currentIndex = root.mode.defaultIndex;
-                    console.log(root.view.currentIndex, root.mode.defaultIndex);
                 }
 
                 onAccepted: root.mode.accept(root.view.currentIndex)

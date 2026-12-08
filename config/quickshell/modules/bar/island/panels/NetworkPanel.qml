@@ -135,7 +135,7 @@ Item {
 
         StyledText {
             visible: root.statusText !== ""
-            text: console.log(root.statusText) ?? root.statusText
+            text: root.statusText
             font.pixelSize: Config.fontSizeS
             color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter

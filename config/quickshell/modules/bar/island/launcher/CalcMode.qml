@@ -58,7 +58,6 @@ Base {
         const ctrl = event.modifiers & Qt.ControlModifier;
 
         if (ctrl && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_D) {
-            console.log("clear history");
             Calc.clearHistory();
             return true;
         }
