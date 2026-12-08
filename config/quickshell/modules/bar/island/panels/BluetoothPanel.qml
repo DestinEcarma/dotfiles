@@ -239,11 +239,9 @@ Item {
             }
         }
 
-        StyledText {
+        Caption {
             visible: root.statusText !== ""
             text: root.statusText
-            font.pixelSize: Config.fontSizeS
-            color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter
         }
 
@@ -303,19 +301,15 @@ Item {
                 }
             }
 
-            StyledText {
+            Caption {
                 visible: root.discovering && root.scannedDevices.length === 0
                 text: "No devices found yet…"
-                font.pixelSize: Config.fontSizeS
-                color: Colors.textOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
 
-            StyledText {
+            Caption {
                 visible: root.noDevices
                 text: "No devices yet. Scan to look for nearby ones."
-                font.pixelSize: Config.fontSizeS
-                color: Colors.textOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
 

@@ -25,13 +25,11 @@ RowLayout {
             color: Colors.textOnSurface
         }
 
-        StyledText {
+        Caption {
             visible: root.subtitle !== ""
             Layout.fillWidth: true
             text: root.subtitle
             elide: Text.ElideRight
-            font.pixelSize: Config.fontSizeS
-            color: Colors.textOnSurfaceVariant
         }
     }
 

@@ -19,11 +19,9 @@ ColumnLayout {
         color: Colors.textOnSurface
     }
 
-    StyledText {
+    Caption {
         id: messageText
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
-        font.pixelSize: Config.fontSizeS
-        color: Colors.textOnSurfaceVariant
     }
 }

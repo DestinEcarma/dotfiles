@@ -84,15 +84,16 @@ Base {
                 }
             }
 
-            StyledText {
+            Caption {
                 id: label
-                y: card.y + (card.height + card.height * card.scale) / 2 + Config.spacingXS
+                y: card.y + (card.height + card.height * card.scale) / 2 + Config.spacingXXS
                 anchors.horizontalCenter: card.horizontalCenter
                 width: card.width * card.scale
                 horizontalAlignment: Text.AlignHCenter
                 text: row.modelData.name
                 font.bold: row.selected
                 font.pixelSize: row.selected ? Config.fontSizeM : Config.fontSizeS
+                opacity: 1
                 elide: Text.ElideRight
 
                 Behavior on font.pixelSize {

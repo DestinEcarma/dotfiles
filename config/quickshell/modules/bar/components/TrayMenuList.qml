@@ -80,10 +80,9 @@ ColumnLayout {
                         source: entry.modelData.icon
                     }
 
-                    StyledText {
+                    Caption {
                         Layout.fillWidth: true
                         text: entry.modelData.text
-                        font.pixelSize: Config.fontSizeS
                         color: row.enabled ? Colors.textOnBackground : Colors.textOnSurfaceVariant
                         elide: Text.ElideRight
                     }

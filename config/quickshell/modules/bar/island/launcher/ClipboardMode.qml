@@ -118,12 +118,11 @@ Base {
                         elide: Text.ElideRight
                     }
 
-                    StyledText {
+                    Caption {
                         Layout.fillWidth: true
                         visible: row.modelData.isImage
                         text: row.modelData.width + "×" + row.modelData.height + " · " + row.modelData.format + " · " + row.modelData.size
                         color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
-                        font.pixelSize: Config.fontSizeS
                         elide: Text.ElideRight
                     }
                 }
@@ -141,11 +140,9 @@ Base {
     }
 
     footer: Component {
-        StyledText {
+        Caption {
             horizontalAlignment: Text.AlignHCenter
             text: "ctrl+d Delete | ctrl+shift+d Clear histroy"
-            color: Colors.textOnSurfaceVariant
-            font.pixelSize: Config.fontSizeS
         }
     }
 }

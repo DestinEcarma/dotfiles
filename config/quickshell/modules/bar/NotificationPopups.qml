@@ -300,13 +300,11 @@ ColumnLayout {
                         color: Colors.textOnSurface
                     }
 
-                    StyledText {
+                    Caption {
                         id: timeLabel
                         Layout.alignment: Qt.AlignRight | Qt.AlignTop
                         opacity: 0.6
-                        font.pixelSize: Config.fontSizeS
                         text: popup.formatAge()
-                        color: Colors.textOnSurfaceVariant
                     }
 
                     Item {

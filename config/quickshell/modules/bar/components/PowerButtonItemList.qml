@@ -38,10 +38,8 @@ ColumnLayout {
         onTapped: root.activated()
     }
 
-    StyledText {
+    Caption {
         Layout.alignment: Qt.AlignHCenter
         text: root.label
-        font.pixelSize: Config.fontSizeS
-        color: Colors.textOnSurfaceVariant
     }
 }

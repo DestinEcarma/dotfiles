@@ -71,12 +71,11 @@ Base {
                         elide: Text.ElideRight
                     }
 
-                    StyledText {
+                    Caption {
                         Layout.fillWidth: true
                         visible: text !== ""
                         text: row.modelData.genericName || row.modelData.comment
                         color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
-                        font.pixelSize: Config.fontSizeS
                         elide: Text.ElideRight
                     }
                 }

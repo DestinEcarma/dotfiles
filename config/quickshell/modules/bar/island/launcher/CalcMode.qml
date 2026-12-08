@@ -86,11 +86,10 @@ Base {
                 Layout.fillHeight: true
             }
 
-            StyledText {
+            Caption {
                 Layout.fillWidth: true
                 visible: Calc.input !== ""
                 text: Calc.ready ? Calc.expr : Calc.input
-                font.pixelSize: Config.fontSizeS
                 elide: Text.ElideRight
             }
 
@@ -148,11 +147,10 @@ Base {
                     Layout.fillWidth: true
                     spacing: 0
 
-                    StyledText {
+                    Caption {
                         Layout.fillWidth: true
                         text: row.modelData.expr
                         color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
-                        font.pixelSize: Config.fontSizeS
                         elide: Text.ElideRight
                     }
 
@@ -169,18 +167,16 @@ Base {
                     visible: !!row.modelData.rate
                     spacing: 0
 
-                    StyledText {
+                    Caption {
                         Layout.alignment: Qt.AlignRight
                         text: row.modelData.rate ?? ""
                         color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
-                        font.pixelSize: Config.fontSizeS
                     }
 
-                    StyledText {
+                    Caption {
                         Layout.alignment: Qt.AlignRight
                         text: row.modelData.date ?? ""
                         color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
-                        font.pixelSize: Config.fontSizeXS
                     }
                 }
             }
@@ -197,11 +193,9 @@ Base {
     }
 
     footer: Component {
-        StyledText {
+        Caption {
             horizontalAlignment: Text.AlignHCenter
             text: "ctrl+d Delete | ctrl+shift+d Clear histroy"
-            color: Colors.textOnSurfaceVariant
-            font.pixelSize: Config.fontSizeS
             visible: root.results.length > 0
         }
     }

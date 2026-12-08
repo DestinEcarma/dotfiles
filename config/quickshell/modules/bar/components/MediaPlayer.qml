@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 import Quickshell
@@ -16,18 +17,15 @@ ClippingCardColumn {
 
     readonly property var player: {
         const list = Players.list;
+        return list.find(p => p === selected) ?? list.find(p => p.isPlaying) ?? list[0] ?? null;
+    }
+    readonly property bool playing: player?.isPlaying ?? false
+    readonly property real length: player?.length ?? 0
+    readonly property real position: player?.position ?? 0
 
-        if (selected) {
-            for (let i = 0; i < list.length; i++)
-                if (list[i] === selected)
-                    return selected;
-        }
-
-        for (let i = 0; i < list.length; i++)
-            if (list[i].isPlaying)
-                return list[i];
-
-        return list.length > 0 ? list[0] : null;
+    function refreshPosition() {
+        if (playing)
+            player.positionChanged();
     }
 
     visible: player !== null
@@ -36,32 +34,30 @@ ClippingCardColumn {
 
     Component.onCompleted: {
         selected = Players.list.find(p => p.isPlaying) ?? null;
-
-        if (root.player && root.player.isPlaying)
-            root.player.positionChanged();
+        refreshPosition();
     }
 
     Connections {
         target: IslandState
 
         function onControlCenterOpenChanged() {
-            if (IslandState.controlCenterOpen && root.player && root.player.isPlaying)
-                root.player.positionChanged();
+            if (IslandState.controlCenterOpen)
+                root.refreshPosition();
         }
     }
 
     Timer {
         interval: 1000
         repeat: true
-        running: IslandState.controlCenterOpen && root.visible && root.player.isPlaying
-        onTriggered: root.player.positionChanged()
+        running: IslandState.controlCenterOpen && root.visible && root.playing
+        onTriggered: root.refreshPosition()
     }
 
     AudioVisualizer {
         parent: root.clippingRect.contentItem
         anchors.fill: parent
         enabled: IslandState.controlCenterOpen
-        active: root.player !== null && root.player.isPlaying
+        active: root.playing
         opacity: 0.05
         z: -1
     }
@@ -75,14 +71,13 @@ ClippingCardColumn {
 
             ActionButton {
                 required property var modelData
-                readonly property bool current: modelData === root.player
 
                 height: textPixelSize + Config.spacingS * 2
                 width: rawText.implicitWidth + Config.spacingM * 2
                 radius: height / 2
                 text: modelData.identity
                 textPixelSize: Config.fontSizeS
-                primary: current
+                primary: modelData === root.player
 
                 tapHandler.onTapped: {
                     track.setSeeking();
@@ -124,11 +119,9 @@ ClippingCardColumn {
                 elide: Text.ElideRight
             }
 
-            StyledText {
+            Caption {
                 Layout.fillWidth: true
                 text: root.player ? (root.player.trackArtist || root.player.identity) : ""
-                color: Colors.textOnSurfaceVariant
-                font.pixelSize: Config.fontSizeS
                 elide: Text.ElideRight
             }
         }
@@ -141,15 +134,24 @@ ClippingCardColumn {
                     values: [
                         {
                             icon: "skip_previous",
-                            action: "prev"
+                            enabled: root.player?.canGoPrevious ?? false,
+                            run: () => {
+                                track.setSeeking();
+                                root.player.previous();
+                            }
                         },
                         {
-                            icon: root.player && root.player.isPlaying ? "pause" : "play_arrow",
-                            action: "toggle"
+                            icon: root.playing ? "pause" : "play_arrow",
+                            enabled: root.player?.canTogglePlaying ?? false,
+                            run: () => root.player.togglePlaying()
                         },
                         {
                             icon: "skip_next",
-                            action: "next"
+                            enabled: root.player?.canGoNext ?? false,
+                            run: () => {
+                                track.setSeeking();
+                                root.player.next();
+                            }
                         }
                     ]
                 }
@@ -160,22 +162,12 @@ ClippingCardColumn {
                     width: Config.iconSizeM
                     height: Config.iconSizeM
 
-                    readonly property bool enabledState: {
-                        if (!root.player)
-                            return false;
-                        if (modelData.action === "prev")
-                            return root.player.canGoPrevious;
-                        if (modelData.action === "next")
-                            return root.player.canGoNext;
-                        return root.player.canTogglePlaying;
-                    }
-
                     IconText {
                         anchors.centerIn: parent
                         anchors.verticalCenterOffset: 1
                         text: parent.modelData.icon
-                        color: parent.enabledState ? Colors.textOnSurface : Colors.textOnSurfaceVariant
-                        opacity: parent.enabledState ? 1 : 0.6
+                        color: parent.modelData.enabled ? Colors.textOnSurface : Colors.textOnSurfaceVariant
+                        opacity: parent.modelData.enabled ? 1 : 0.6
 
                         Behavior on opacity {
                             enabled: !GameMode.enabled
@@ -188,20 +180,8 @@ ClippingCardColumn {
                     }
 
                     TapHandler {
-                        enabled: parent.enabledState
-
-                        onTapped: {
-                            const a = parent.modelData.action;
-
-                            if (a === "prev") {
-                                track.setSeeking();
-                                root.player.previous();
-                            } else if (a === "next") {
-                                track.setSeeking();
-                                root.player.next();
-                            } else
-                                root.player.togglePlaying();
-                        }
+                        enabled: parent.modelData.enabled
+                        onTapped: parent.modelData.run()
                     }
                 }
             }
@@ -211,32 +191,58 @@ ClippingCardColumn {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 0
-        visible: root.player && root.player.lengthSupported
+        visible: root.player?.lengthSupported ?? false
 
-        Item {
+        onVisibleChanged: track.setSeeking()
+
+        Slider {
             id: track
 
             property bool seeking: false
+            readonly property bool busy: seeking || pressed
+            readonly property real playerRatio: root.length > 0 ? Math.min(1, root.position / root.length) : 0
 
             function setSeeking() {
-                track.seeking = true;
+                seeking = true;
                 seekReset.restart();
             }
 
             Layout.fillWidth: true
-            height: 14
+            implicitHeight: 14
+            padding: 0
+            from: 0
+            to: 1
+            enabled: root.player?.canSeek ?? false
 
-            StyledRect {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
+            Binding {
+                target: track
+                property: "value"
+                value: track.playerRatio
+                when: !track.busy
+            }
+
+            onPressedChanged: {
+                if (!pressed) {
+                    if (root.length > 0)
+                        root.player.position = value * root.length;
+                    setSeeking();
+                }
+            }
+
+            onMoved: setSeeking()
+
+            background: StyledRect {
+                x: track.leftPadding
+                y: track.topPadding + (track.availableHeight - height) / 2
+                width: track.availableWidth
                 height: 4
                 radius: 2
                 color: Colors.surfaceContainerHighest
 
                 StyledRect {
-                    readonly property real ratio: root.player && root.player.length > 0 ? Math.min(1, root.player.position / root.player.length) : 0
+                    id: fill
 
-                    width: parent.width * ratio
+                    width: parent.width * track.visualPosition
                     height: parent.height
                     radius: 2
                     color: Colors.secondary
@@ -245,9 +251,25 @@ ClippingCardColumn {
                         enabled: !GameMode.enabled && IslandState.controlCenterOpen
 
                         Anim {
-                            duration: track.seeking ? Config.animationFast : 1000
-                            easing: track.seeking ? Config.easingStandard : Easing.Linear
+                            duration: track.busy ? Config.animationNormal : 1000
+                            easing: track.busy ? Config.easingStandard : Easing.Linear
                         }
+                    }
+                }
+            }
+
+            handle: Rectangle {
+                x: track.leftPadding + fill.width - width / 2
+                y: track.topPadding + (track.availableHeight - height) / 2
+                implicitWidth: 10
+                implicitHeight: 10
+                radius: width / 2
+                color: Colors.secondary
+                opacity: track.hovered || track.pressed ? 1 : 0
+
+                Behavior on opacity {
+                    Anim {
+                        duration: Config.animationFast
                     }
                 }
             }
@@ -256,35 +278,21 @@ ClippingCardColumn {
                 cursorShape: Qt.PointingHandCursor
             }
 
-            TapHandler {
-                enabled: root.player && root.player.canSeek
-
-                onTapped: eventPoint => {
-                    track.setSeeking();
-                    const ratio = Math.max(0, Math.min(1, eventPoint.pressPosition.x / track.width));
-                    root.player.position = ratio * root.player.length;
-                }
-            }
-
             Timer {
                 id: seekReset
-                interval: Config.animationFast
+                interval: Config.animationFast + 50
                 onTriggered: track.seeking = false
             }
         }
 
         RowLayout {
-            StyledText {
-                text: Players.formatTime(root.player ? root.player.position : 0)
-                color: Colors.textOnSurfaceVariant
-                font.pixelSize: Config.fontSizeS
+            Caption {
                 Layout.fillWidth: true
+                text: Players.formatTime(track.pressed ? track.value * root.length : root.position)
             }
 
-            StyledText {
-                text: Players.formatTime(root.player ? root.player.length : 0)
-                color: Colors.textOnSurfaceVariant
-                font.pixelSize: Config.fontSizeS
+            Caption {
+                text: Players.formatTime(root.length)
             }
         }
     }

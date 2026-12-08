@@ -117,13 +117,11 @@ Item {
                     leftPadding: Config.spacingS
                 }
 
-                StyledText {
+                Caption {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
                     text: AudioHelper.deviceLabel(section.current)
                     elide: Text.ElideRight
-                    font.pixelSize: Config.fontSizeS
-                    color: Colors.textOnSurfaceVariant
                     rightPadding: section.devices.length === 1 ? Config.spacingS : 0
                 }
 
@@ -202,11 +200,9 @@ Item {
             onBackRequested: root.backRequested()
         }
 
-        StyledText {
+        Caption {
             visible: root.statusText !== ""
             text: root.statusText
-            font.pixelSize: Config.fontSizeS
-            color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter
         }
 
@@ -242,11 +238,9 @@ Item {
             }
         }
 
-        StyledText {
+        Caption {
             visible: root.apps.length === 0
             text: "Nothing is playing audio"
-            font.pixelSize: Config.fontSizeS
-            color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter
         }
     }

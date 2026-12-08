@@ -133,11 +133,9 @@ Item {
             }
         }
 
-        StyledText {
+        Caption {
             visible: root.statusText !== ""
             text: root.statusText
-            font.pixelSize: Config.fontSizeS
-            color: Colors.textOnSurfaceVariant
             Layout.alignment: Qt.AlignHCenter
         }
 
@@ -212,19 +210,15 @@ Item {
                 }
             }
 
-            StyledText {
+            Caption {
                 visible: root.scannerRequested && root.availableNetworks.length === 0
                 text: "No networks found yet…"
-                font.pixelSize: Config.fontSizeS
-                color: Colors.textOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
 
-            StyledText {
+            Caption {
                 visible: root.noNetworks
                 text: "No networks found. Scan to look for nearby Wi‑Fi networks."
-                font.pixelSize: Config.fontSizeS
-                color: Colors.textOnSurfaceVariant
                 Layout.alignment: Qt.AlignHCenter
             }
         }

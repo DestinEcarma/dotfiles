@@ -31,13 +31,11 @@ CardColumn {
             color: Colors.textOnSurface
         }
 
-        StyledText {
+        Caption {
             Layout.fillWidth: true
             visible: root.mediaName !== ""
             text: root.mediaName
             elide: Text.ElideRight
-            font.pixelSize: Config.fontSizeS
-            color: Colors.textOnSurfaceVariant
         }
     }
 

@@ -176,12 +176,11 @@ ItemDelegate {
             }
         }
 
-        StyledText {
+        Caption {
             Layout.fillWidth: true
             visible: root.errorText !== ""
             text: root.errorText
             wrapMode: Text.WordWrap
-            font.pixelSize: Config.fontSizeS
             color: Colors.error
         }
     }

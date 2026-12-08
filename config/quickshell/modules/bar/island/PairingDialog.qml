@@ -139,7 +139,7 @@ CardColumn {
         Layout.alignment: Qt.AlignHCenter
         text: root.code
         font.bold: true
-        font.pixelSize: Math.round(Config.fontSizeS * 2.2)
+        font.pixelSize: Config.fontSizeXXL
         font.letterSpacing: 2
         color: Colors.primary
     }

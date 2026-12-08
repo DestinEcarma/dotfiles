@@ -54,11 +54,9 @@ CardRow {
             Layout.fillWidth: true
         }
 
-        StyledText {
+        Caption {
             visible: root.caption !== ""
             text: root.caption
-            font.pixelSize: Config.fontSizeS
-            color: Colors.textOnSurfaceVariant
             Layout.fillWidth: true
             elide: Text.ElideRight
         }
