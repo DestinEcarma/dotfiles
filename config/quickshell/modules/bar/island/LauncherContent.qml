@@ -58,8 +58,8 @@ Item {
         }
     }
 
-    function reset(query = "") {
-        input.text = query;
+    function reset() {
+        input.text = "";
         input.forceActiveFocus();
         Qt.callLater(() => root.view.currentIndex = mode.defaultIndex);
     }
@@ -108,7 +108,7 @@ Item {
                         return;
                     }
 
-                    root.reset(text);
+                    Launcher.query = text;
                 }
 
                 onAccepted: root.mode.accept(root.view.currentIndex)
