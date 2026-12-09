@@ -9,26 +9,26 @@ import qs.services
 Row {
     id: root
 
-    property bool active: true
-
     property color color: Colors.primary
     property int bars: 32
     property real barSpacing: Config.spacingXS
     property var values: []
 
+    spacing: barSpacing
+
     Process {
         id: cava
-        running: !GameMode.enabled && root.active
-        command: ["cava", "-p", Quickshell.shellPath("config/cava.conf")]
+        running: !GameMode.enabled && root.enabled
+        command: ["bash", "-c", 'exec cava -p <(printf "[general]\\nbars = %s\\n" "$1"; cat "$2")', "_", String(root.bars), Quickshell.shellPath("config/cava.conf")]
 
         stdout: SplitParser {
             onRead: data => {
                 const parts = data.split(";");
-                const out = [];
+                const out = new Array(root.bars).fill(0);
 
-                for (let i = 0; i < parts.length; i++) {
+                for (let i = 0; i < root.bars && i < parts.length; i++) {
                     if (parts[i] !== "")
-                        out.push(Number(parts[i]) / 100);
+                        out[i] = Number(parts[i]) / 100;
                 }
 
                 root.values = out;
@@ -39,14 +39,12 @@ Row {
             root.values = []
     }
 
-    anchors.fill: parent
-    spacing: root.barSpacing
-
     Repeater {
         model: root.bars
 
         Item {
             required property int index
+
             width: (root.width - root.barSpacing * (root.bars - 1)) / root.bars
             height: root.height
 
@@ -59,7 +57,8 @@ Row {
 
                 Behavior on height {
                     NumberAnimation {
-                        duration: Config.animationFast
+                        duration: 50
+                        easing: Easing.OutCubic
                     }
                 }
             }

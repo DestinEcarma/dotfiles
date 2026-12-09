@@ -56,8 +56,7 @@ ClippingCardColumn {
     AudioVisualizer {
         parent: root.clippingRect.contentItem
         anchors.fill: parent
-        enabled: IslandState.controlCenterOpen
-        active: root.playing
+        enabled: IslandState.controlCenterOpen && root.playing
         opacity: 0.05
         z: -1
     }
