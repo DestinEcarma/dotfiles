@@ -18,7 +18,5 @@ ShellRoot {
         BluetoothAgent;
         PolkitAgent;
         Pinentry;
-
-        Wallpapers.refresh();
     }
 }

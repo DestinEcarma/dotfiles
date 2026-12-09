@@ -19,7 +19,7 @@ Singleton {
         mode = m;
         query = "";
         active = true;
-        opened();
+        root.opened();
     }
 
     function close() {

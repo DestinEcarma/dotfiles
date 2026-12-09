@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import Qt.labs.folderlistmodel
 
 import Quickshell
 import Quickshell.Io
@@ -9,7 +10,9 @@ Singleton {
     id: root
 
     readonly property string dir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
-    readonly property var extensions: ["jpg", "jpeg", "png", "webp", "bmp"]
+    readonly property var imageExtensions: ["jpg", "jpeg", "png", "webp", "bmp"]
+    readonly property var videoExtensions: ["mp4", "mkv", "webm", "mov", "gif"]
+    readonly property var allExtensions: imageExtensions.concat(videoExtensions)
 
     property bool restoreOnStart: true
     property var files: []
@@ -23,9 +26,34 @@ Singleton {
         return "file://" + path.split("/").map(encodeURIComponent).join("/");
     }
 
-    function refresh() {
-        if (!listProc.running)
-            listProc.running = true;
+    function rebuild() {
+        const out = [];
+
+        for (let i = 0; i < model.count; i++) {
+            const path = model.get(i, "filePath");
+            const fileName = model.get(i, "fileName");
+
+            out.push({
+                path,
+                name: stripExt(fileName),
+                rel: fileName.toLowerCase()
+            });
+        }
+
+        files = out;
+    }
+
+    function stripExt(name) {
+        const lower = name.toLowerCase();
+
+        for (const ext of allExtensions) {
+            const suffix = "." + ext;
+
+            if (lower.endsWith(suffix))
+                return name.substring(0, name.length - suffix.length);
+        }
+
+        return name;
     }
 
     function search(query) {
@@ -42,20 +70,18 @@ Singleton {
         store.current = path;
     }
 
-    Process {
-        id: listProc
+    FolderListModel {
+        id: model
+        folder: "file://" + root.dir
+        nameFilters: root.allExtensions.map(e => "*." + e)
+        caseSensitive: false
+        showDirs: false
+        showFiles: true
+        sortField: FolderListModel.Name
 
-        command: ["sh", "-c", 'find -L "$1" -type f \\( ' + root.extensions.map(e => '-iname "*.' + e + '"').join(" -o ") + ' \\) 2>/dev/null | sort', "sh", root.dir]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.files = text.split("\n").filter(l => l !== "").map(path => ({
-                            path,
-                            name: path.slice(path.lastIndexOf("/") + 1).replace(/\.[^.]+$/, ""),
-                            rel: path.slice(root.dir.length + 1).toLowerCase()
-                        }));
-            }
-        }
+        onCountChanged: root.rebuild()
+        onStatusChanged: if (status === FolderListModel.Ready)
+            root.rebuild()
     }
 
     FileView {
@@ -70,11 +96,10 @@ Singleton {
             Quickshell.execDetached(root.commandFor(root.current))
 
         onAdapterUpdated: writeAdapter()
+
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 writeAdapter();
         }
     }
-
-    Component.onCompleted: refresh()
 }

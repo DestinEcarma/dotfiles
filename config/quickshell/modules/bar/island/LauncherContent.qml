@@ -11,11 +11,9 @@ import qs.modules.bar.island.launcher
 Item {
     id: root
 
-    readonly property var modes: [apps, calc, clipboard, wallpaper]
-    readonly property var mode: modes.find(m => m.key === Launcher.mode) ?? apps
+    readonly property list<Base> modes: [apps, calc, clipboard, wallpaper]
+    readonly property Base mode: modes.find(m => m.key === Launcher.mode) ?? apps
     readonly property var view: mode.layout === "list" ? list : carousel
-
-    property bool navigated: false
 
     implicitWidth: mode.wantedWidth
     implicitHeight: column.implicitHeight
@@ -60,28 +58,16 @@ Item {
         }
     }
 
-    function reset() {
-        input.text = "";
-        navigated = false;
-        root.view.currentIndex = mode.defaultIndex;
+    function reset(query = "") {
+        input.text = query;
         input.forceActiveFocus();
+        Qt.callLater(() => root.view.currentIndex = mode.defaultIndex);
     }
 
-    Connections {
-        target: Launcher
-
-        function onOpened() {
-            root.reset();
-        }
+    Component.onCompleted: {
+        input.forceActiveFocus();
+        reset();
     }
-
-    Binding {
-        target: root.mode
-        property: "currentIndex"
-        value: root.view.currentIndex
-    }
-
-    Component.onCompleted: input.forceActiveFocus()
 
     ColumnLayout {
         id: column
@@ -122,9 +108,7 @@ Item {
                         return;
                     }
 
-                    Launcher.query = text;
-                    root.navigated = false;
-                    root.view.currentIndex = root.mode.defaultIndex;
+                    root.reset(text);
                 }
 
                 onAccepted: root.mode.accept(root.view.currentIndex)
