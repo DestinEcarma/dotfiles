@@ -1,7 +1,5 @@
 # Dotfiles
 
-Personal Linux dotfiles.
+Preview
 
-> **Note:** These configurations are tailored to my workflow, primarily using Hyprland.
-
-![Desktop Screenshot](./assets/desktop.png)
+![Desktop Screenshot](./assets/desktop-1.png)
