@@ -142,7 +142,7 @@ Loader {
 
             TrayMenuList {
                 id: menuList
-                width: menuView.implicitWidth - Config.spacingS * 2
+                width: parent.width
                 menu: root.menuOpen ? root.selectedTrayItem.menu : null
                 onItemTriggered: root.selectedTrayItem = null
             }

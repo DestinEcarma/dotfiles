@@ -52,8 +52,6 @@ ColumnLayout {
                 visible: !entry.modelData.isSeparator
                 Layout.fillWidth: true
                 Layout.preferredHeight: Config.fontSizeM + Config.spacingM
-                leftPadding: Config.spacingS
-                rightPadding: Config.spacingS
                 topPadding: 0
                 bottomPadding: 0
                 hoverEnabled: true
@@ -80,10 +78,12 @@ ColumnLayout {
                         source: entry.modelData.icon
                     }
 
-                    Caption {
+                    StyledText {
                         Layout.fillWidth: true
                         text: entry.modelData.text
                         color: row.enabled ? Colors.textOnBackground : Colors.textOnSurfaceVariant
+                        opacity: row.enabled ? 1 : 0.6
+                        font.pixelSize: Config.fontSizeS
                         elide: Text.ElideRight
                     }
 
