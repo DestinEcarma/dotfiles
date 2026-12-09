@@ -79,9 +79,7 @@ ColumnLayout {
 
         IconButton {
             text: "check"
-            implicitWidth: 30
-            implicitHeight: 30
-            nudgeY: 1
+            size: parent.height
             enabled: root.nameChanged
             color: enabled ? (hovered ? Colors.secondaryContainer : Colors.secondary) : Colors.surfaceContainerLowest
 

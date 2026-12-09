@@ -18,8 +18,7 @@ RowLayout {
 
     IconButton {
         text: "close"
-        implicitWidth: 30
-        implicitHeight: 30
+        padding: Config.spacingXS
         nudgeY: 1
         enabled: root.closeEnabled
         color: hovered ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
@@ -33,16 +32,17 @@ RowLayout {
     IconButton {
         visible: root.showAccept
         text: "check"
-        implicitWidth: 30
-        implicitHeight: 30
+        padding: Config.spacingXS
         nudgeY: 1
         enabled: root.acceptEnabled
         color: enabled ? (hovered ? Colors.secondaryContainer : Colors.secondary) : Colors.surfaceContainerLowest
+
         textColor: {
             if (!enabled)
                 return Colors.textOnSurfaceVariant;
             return hovered ? Colors.textOnSecondaryContainer : Colors.textOnSecondary;
         }
+
         tapHandler.onTapped: root.acceptRequested()
     }
 }

@@ -13,6 +13,7 @@ StyledRect {
     property alias iconPixelSize: iconText.font.pixelSize
     property bool primary: false
     property bool destructive: false
+    property alias hovered: hoverHandler.hovered
     property alias tapHandler: tapHandler
 
     property color textColor: {
@@ -23,8 +24,9 @@ StyledRect {
         return Colors.textOnSurface;
     }
 
-    implicitHeight: 36
-    radius: Config.radiusM
+    implicitHeight: Math.max(text !== "" ? textPixelSize : 0, icon !== "" ? iconPixelSize : 0) + Config.spacingS * 2
+    implicitWidth: styledText.width + Config.spacingM * 2
+    radius: height / 2
     opacity: enabled ? 1 : 0.5
 
     color: {

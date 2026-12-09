@@ -153,18 +153,17 @@ ItemDelegate {
                 }
 
                 IconButton {
+                    size: parent.height
                     visible: root.pairing
                     text: "close"
-                    implicitWidth: 24
-                    implicitHeight: 24
                     textPixelSize: Config.iconSizeS
+                    color: "transparent"
                     tapHandler.onTapped: root.cancelPairing()
                 }
 
                 IconButton {
+                    size: parent.height
                     visible: root.modelData?.paired ?? false
-                    implicitWidth: 24
-                    implicitHeight: 24
                     text: "chevron_right"
                     textColor: Colors.textOnSurfaceVariant
                     textPixelSize: Config.iconSizeS

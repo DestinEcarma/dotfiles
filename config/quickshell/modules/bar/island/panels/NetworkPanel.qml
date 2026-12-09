@@ -193,8 +193,7 @@ Item {
                     }
 
                     IconButton {
-                        implicitWidth: 24
-                        implicitHeight: 24
+                        padding: Config.spacingXS
                         text: root.scanning ? "sensors_off" : "sensors"
                         textPixelSize: Config.iconSizeS
                         tapHandler.onTapped: root.scannerRequested = !root.scannerRequested

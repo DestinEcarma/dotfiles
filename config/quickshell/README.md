@@ -13,7 +13,7 @@ Shell:
 - [x] Add wallpaper changer
 - [x] Add polkit agent
 - [x] Add media player
-- [ ] Add notification center
+- [x] Add notification center
 
 Optional:
 

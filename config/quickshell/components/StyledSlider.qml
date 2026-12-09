@@ -15,9 +15,11 @@ Slider {
     property alias text: iconText.text
     property alias textColor: iconText.color
     property alias textPixelSize: iconText.font.pixelSize
+    property alias textPadding: iconText.padding
 
     Layout.fillWidth: true
-    implicitHeight: 30
+    implicitHeight: textPixelSize + textPadding * 2
+
     from: 0
     to: 100
 
@@ -58,6 +60,7 @@ Slider {
                 id: iconText
                 anchors.centerIn: parent
                 color: Colors.textOnPrimary
+                padding: Config.spacingXS
             }
         }
 

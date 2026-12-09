@@ -16,8 +16,7 @@ Base {
     emptyText: "No apps found"
 
     idProp: "id"
-
-    results: active ? results = Apps.search(query) : []
+    results: active ? Apps.search(query) : []
 
     function accept(index) {
         const entry = results[index];

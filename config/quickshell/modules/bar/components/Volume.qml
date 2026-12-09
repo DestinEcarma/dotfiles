@@ -46,7 +46,7 @@ RowLayout {
     IconButton {
         nudgeX: 1
         nudgeY: 1
-        implicitHeight: slider.implicitHeight
+        size: parent.height
         text: "chevron_right"
         tapHandler.onTapped: root.activated()
     }

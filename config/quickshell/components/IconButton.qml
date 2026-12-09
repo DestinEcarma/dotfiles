@@ -7,14 +7,16 @@ StyledRect {
 
     property int nudgeX: 0
     property int nudgeY: 0
+    property real size: textPixelSize + padding * 2
     property alias tapHandler: tapHandler
     property alias hovered: hoverHandler.hovered
     property alias text: iconText.text
     property alias textColor: iconText.color
     property alias textPixelSize: iconText.font.pixelSize
+    property alias padding: iconText.padding
 
-    implicitWidth: implicitHeight
-    implicitHeight: 36
+    implicitWidth: size
+    implicitHeight: size
     radius: height / 2
     color: hovered ? Colors.surfaceContainer : Colors.surfaceContainerLow
 
@@ -23,6 +25,7 @@ StyledRect {
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: root.nudgeX
         anchors.verticalCenterOffset: root.nudgeY
+        padding: Config.spacingS
     }
 
     HoverHandler {

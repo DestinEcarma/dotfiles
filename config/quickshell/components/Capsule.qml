@@ -23,9 +23,7 @@ CardRow {
 
     IconButton {
         enabled: root.iconInteractive
-        implicitWidth: 45
-        implicitHeight: 45
-        radius: height / 2
+        padding: Config.spacingM
         text: root.icon
 
         color: {

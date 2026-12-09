@@ -153,6 +153,7 @@ Base {
         Caption {
             horizontalAlignment: Text.AlignHCenter
             text: "ctrl+d Delete | ctrl+shift+d Clear histroy"
+            visible: root.results.length > 0
         }
     }
 }

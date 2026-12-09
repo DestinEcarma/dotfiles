@@ -15,8 +15,7 @@ Item {
     readonly property Base mode: modes.find(m => m.key === Launcher.mode) ?? apps
     readonly property Component view: mode.layout === "list" ? list : carousel
 
-    readonly property int resultCount: viewLoader.item?.count ?? 0
-    readonly property bool hasResults: resultCount > 0
+    readonly property bool hasResults: root.mode.results.length > 0
 
     implicitWidth: mode.wantedWidth
     implicitHeight: column.implicitHeight
@@ -73,81 +72,77 @@ Item {
         width: parent.width
         spacing: Config.spacingS
 
-        StyledRect {
+        StyledTextField {
+            id: input
             Layout.fillWidth: true
-            implicitHeight: 40
-            radius: Config.radiusM
+            topPadding: Config.spacingM
+            bottomPadding: Config.spacingM
+            verticalAlignment: TextInput.AlignVCenter
+            placeholderText: root.mode.placeholder
+            clip: true
 
-            StyledTextField {
-                id: input
-                anchors.fill: parent
-                verticalAlignment: TextInput.AlignVCenter
-                placeholderText: root.mode.placeholder
-                clip: true
+            Connections {
+                target: Launcher
 
-                Connections {
-                    target: Launcher
+                function onOpened() {
+                    root.reset();
+                }
 
-                    function onOpened() {
-                        root.reset();
-                    }
+                function onQueryChanged() {
+                    if (input.text !== Launcher.query)
+                        input.text = Launcher.query;
+                }
+            }
 
-                    function onQueryChanged() {
-                        if (input.text !== Launcher.query)
-                            input.text = Launcher.query;
+            onTextChanged: {
+                if (text.length === 1) {
+                    const m = root.modes.find(m => m.prefix && text.startsWith(m.prefix));
+
+                    if (m && m !== root.mode) {
+                        Launcher.mode = m.key;
+                        text = text.slice(m.prefix.length);
+                        return;
                     }
                 }
 
-                onTextChanged: {
-                    if (text.length === 1) {
-                        const m = root.modes.find(m => m.prefix && text.startsWith(m.prefix));
+                debounce.restart();
+            }
 
-                        if (m && m !== root.mode) {
-                            Launcher.mode = m.key;
-                            text = text.slice(m.prefix.length);
-                            return;
-                        }
-                    }
+            onAccepted: if (viewLoader.item)
+                root.mode.accept(viewLoader.item.currentIndex)
 
-                    debounce.restart();
-                }
-
-                onAccepted: if (viewLoader.item)
-                    root.mode.accept(viewLoader.item.currentIndex)
-
-                Keys.onPressed: event => {
-                    const view = viewLoader.item;
-                    if (view && root.mode.handleKey(event, view.currentIndex)) {
-                        event.accepted = true;
-                        return;
-                    }
-
-                    const ctrl = event.modifiers & Qt.ControlModifier;
-                    const carousel = root.mode.layout === "carousel";
-
-                    if (event.key === Qt.Key_Escape)
-                        Launcher.close();
-                    else if (event.key === Qt.Key_Backspace && text === "" && Launcher.mode !== "apps")
-                        Launcher.mode = "apps";
-                    else if (carousel && event.key === Qt.Key_Right)
-                        root.move("right");
-                    else if (carousel && event.key === Qt.Key_Left)
-                        root.move("left");
-                    else if (event.key === Qt.Key_Down || (ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_N)))
-                        root.move("down");
-                    else if (event.key === Qt.Key_Up || (ctrl && (event.key === Qt.Key_K || event.key === Qt.Key_P)))
-                        root.move("up");
-                    else
-                        return;
-
+            Keys.onPressed: event => {
+                const view = viewLoader.item;
+                if (view && root.mode.handleKey(event, view.currentIndex)) {
                     event.accepted = true;
+                    return;
                 }
 
-                Timer {
-                    id: debounce
-                    interval: 40
-                    onTriggered: Launcher.query = input.text
-                }
+                const ctrl = event.modifiers & Qt.ControlModifier;
+                const carousel = root.mode.layout === "carousel";
+
+                if (event.key === Qt.Key_Escape)
+                    Launcher.close();
+                else if (event.key === Qt.Key_Backspace && text === "" && Launcher.mode !== "apps")
+                    Launcher.mode = "apps";
+                else if (carousel && event.key === Qt.Key_Right)
+                    root.move("right");
+                else if (carousel && event.key === Qt.Key_Left)
+                    root.move("left");
+                else if (event.key === Qt.Key_Down || (ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_N)))
+                    root.move("down");
+                else if (event.key === Qt.Key_Up || (ctrl && (event.key === Qt.Key_K || event.key === Qt.Key_P)))
+                    root.move("up");
+                else
+                    return;
+
+                event.accepted = true;
+            }
+
+            Timer {
+                id: debounce
+                interval: 40
+                onTriggered: Launcher.query = input.text
             }
         }
 

@@ -86,9 +86,8 @@ RowLayout {
     IconButton {
         visible: root.showMute
         enabled: root.channel.ready
-        nudgeX: 1
         nudgeY: 1
-        implicitHeight: slider.implicitHeight
+        size: parent.height
         text: root.muteIcon
         tapHandler.onTapped: root.toggleMute()
     }

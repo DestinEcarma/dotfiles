@@ -181,7 +181,7 @@ StyledRect {
         allowsModal: false
 
         content: Component {
-            NotificationPopups {}
+            NotifPopups {}
         }
     }
 

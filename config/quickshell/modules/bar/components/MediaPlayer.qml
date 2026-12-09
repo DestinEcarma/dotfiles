@@ -71,9 +71,7 @@ ClippingCardColumn {
             ActionButton {
                 required property var modelData
 
-                height: textPixelSize + Config.spacingS * 2
                 width: rawText.implicitWidth + Config.spacingM * 2
-                radius: height / 2
                 text: modelData.identity
                 textPixelSize: Config.fontSizeS
                 primary: modelData === root.player
@@ -230,7 +228,8 @@ ClippingCardColumn {
 
             onMoved: setSeeking()
 
-            background: StyledRect {
+            background: ClippingRectangle {
+                id: bar
                 x: track.leftPadding
                 y: track.topPadding + (track.availableHeight - height) / 2
                 width: track.availableWidth
@@ -240,7 +239,6 @@ ClippingCardColumn {
 
                 StyledRect {
                     id: fill
-
                     width: parent.width * track.visualPosition
                     height: parent.height
                     radius: 2
@@ -255,21 +253,26 @@ ClippingCardColumn {
                         }
                     }
                 }
+
+                Behavior on color {
+                    enabled: !GameMode.enabled
+                    CAnim {}
+                }
             }
 
-            handle: Rectangle {
+            handle: StyledRect {
+                property real size: track.hovered || track.pressed ? 10 : bar.height
+
                 x: track.leftPadding + fill.width - width / 2
                 y: track.topPadding + (track.availableHeight - height) / 2
-                implicitWidth: 10
-                implicitHeight: 10
-                radius: width / 2
+                implicitWidth: size
+                implicitHeight: size
+                radius: size / 2
                 color: Colors.secondary
-                opacity: track.hovered || track.pressed ? 1 : 0
 
-                Behavior on opacity {
-                    Anim {
-                        duration: Config.animationFast
-                    }
+                Behavior on size {
+                    enabled: !GameMode.enabled
+                    Anim {}
                 }
             }
 

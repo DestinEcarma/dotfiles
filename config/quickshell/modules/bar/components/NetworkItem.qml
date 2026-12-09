@@ -176,8 +176,7 @@ ItemDelegate {
             IconButton {
                 id: forgetButton
                 visible: root.modelData?.known ?? false
-                implicitWidth: 24
-                implicitHeight: 24
+                size: parent.height
                 text: "delete"
                 textColor: Colors.textOnSurfaceVariant
                 textPixelSize: Config.iconSizeS

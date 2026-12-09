@@ -38,5 +38,6 @@ Item {
         }
 
         MediaPlayer {}
+        NotifCenter {}
     }
 }
