@@ -10,38 +10,27 @@ import qs.services
 Base {
     id: root
 
-    readonly property real rowHeight: 60
-
     key: "calc"
     prefix: "="
     placeholder: "Calculate…"
     emptyText: "No history yet"
 
+    idProp: "id"
     defaultIndex: -1
-    results: Calc.history
-
-    wantedHeight: Math.min(results.length, visibleCount) * rowHeight
-
-    onQueryChanged: if (active)
-        Calc.evaluate(query)
+    results: active ? Calc.history : []
 
     onActiveChanged: if (!active)
         Calc.evaluate("")
 
+    onQueryChanged: if (active)
+        Calc.evaluate(query)
+
     function accept(index) {
         if (index < 0) {
-            if (!Calc.ready)
-                return;
-
-            Calc.evaluate(query);
-            Calc.copy({
-                value: Calc.value
-            });
-            Calc.commit();
-            Launcher.query = "";
-
+            Calc.submit();
             return;
         }
+
         const entry = results[index];
 
         if (!entry)
@@ -163,20 +152,23 @@ Base {
                     }
                 }
 
-                ColumnLayout {
-                    visible: !!row.modelData.rate
-                    spacing: 0
+                Loader {
+                    active: !!row.modelData.rate
 
-                    Caption {
-                        Layout.alignment: Qt.AlignRight
-                        text: row.modelData.rate ?? ""
-                        color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
-                    }
+                    sourceComponent: ColumnLayout {
+                        spacing: 0
 
-                    Caption {
-                        Layout.alignment: Qt.AlignRight
-                        text: row.modelData.date ?? ""
-                        color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
+                        Caption {
+                            Layout.alignment: Qt.AlignRight
+                            text: row.modelData.rate ?? ""
+                            color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
+                        }
+
+                        Caption {
+                            Layout.alignment: Qt.AlignRight
+                            text: row.modelData.date ?? ""
+                            color: row.selected ? Colors.textOnPrimary : Colors.textOnSurfaceVariant
+                        }
                     }
                 }
             }

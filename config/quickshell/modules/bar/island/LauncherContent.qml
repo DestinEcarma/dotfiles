@@ -13,7 +13,10 @@ Item {
 
     readonly property list<Base> modes: [apps, calc, clipboard, wallpaper]
     readonly property Base mode: modes.find(m => m.key === Launcher.mode) ?? apps
-    readonly property var view: mode.layout === "list" ? list : carousel
+    readonly property Component view: mode.layout === "list" ? list : carousel
+
+    readonly property int resultCount: viewLoader.item?.count ?? 0
+    readonly property bool hasResults: resultCount > 0
 
     implicitWidth: mode.wantedWidth
     implicitHeight: column.implicitHeight
@@ -36,38 +39,34 @@ Item {
     }
 
     function move(dir) {
-        if (view === carousel) {
-            if (dir === "down" || dir === "right")
-                carousel.incrementCurrentIndex();
-            else
-                carousel.decrementCurrentIndex();
+        const v = viewLoader.item;
+        if (!v)
+            return;
 
+        const forward = dir === "down" || dir === "right";
+
+        if (!forward && mode.layout === "list" && mode.defaultIndex === -1 && v.currentIndex <= 0) {
+            v.currentIndex = -1;
             return;
         }
 
-        if (view === list) {
-            if (dir === "up" && mode.defaultIndex === -1 && list.currentIndex <= 0) {
-                list.currentIndex = -1;
-                return;
-            }
-
-            if (dir === "down" || dir === "right")
-                list.incrementCurrentIndex();
-            else
-                list.decrementCurrentIndex();
-        }
+        if (forward)
+            v.incrementCurrentIndex();
+        else
+            v.decrementCurrentIndex();
     }
 
     function reset() {
         input.text = "";
         input.forceActiveFocus();
-        Qt.callLater(() => root.view.currentIndex = mode.defaultIndex);
+
+        Qt.callLater(() => {
+            if (viewLoader.item)
+                viewLoader.item.currentIndex = mode.defaultIndex;
+        });
     }
 
-    Component.onCompleted: {
-        input.forceActiveFocus();
-        reset();
-    }
+    Component.onCompleted: reset()
 
     ColumnLayout {
         id: column
@@ -100,34 +99,39 @@ Item {
                 }
 
                 onTextChanged: {
-                    const m = root.modes.find(m => m.prefix && text.startsWith(m.prefix));
+                    if (text.length === 1) {
+                        const m = root.modes.find(m => m.prefix && text.startsWith(m.prefix));
 
-                    if (m && m !== root.mode) {
-                        Launcher.mode = m.key;
-                        text = text.slice(m.prefix.length);
-                        return;
+                        if (m && m !== root.mode) {
+                            Launcher.mode = m.key;
+                            text = text.slice(m.prefix.length);
+                            return;
+                        }
                     }
 
-                    Launcher.query = text;
+                    debounce.restart();
                 }
 
-                onAccepted: root.mode.accept(root.view.currentIndex)
+                onAccepted: if (viewLoader.item)
+                    root.mode.accept(viewLoader.item.currentIndex)
 
                 Keys.onPressed: event => {
-                    if (root.mode.handleKey(event, root.view.currentIndex)) {
+                    const view = viewLoader.item;
+                    if (view && root.mode.handleKey(event, view.currentIndex)) {
                         event.accepted = true;
                         return;
                     }
 
                     const ctrl = event.modifiers & Qt.ControlModifier;
+                    const carousel = root.mode.layout === "carousel";
 
                     if (event.key === Qt.Key_Escape)
                         Launcher.close();
                     else if (event.key === Qt.Key_Backspace && text === "" && Launcher.mode !== "apps")
                         Launcher.mode = "apps";
-                    else if (root.view === carousel && event.key === Qt.Key_Right)
+                    else if (carousel && event.key === Qt.Key_Right)
                         root.move("right");
-                    else if (root.view === carousel && event.key === Qt.Key_Left)
+                    else if (carousel && event.key === Qt.Key_Left)
                         root.move("left");
                     else if (event.key === Qt.Key_Down || (ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_N)))
                         root.move("down");
@@ -137,6 +141,12 @@ Item {
                         return;
 
                     event.accepted = true;
+                }
+
+                Timer {
+                    id: debounce
+                    interval: 40
+                    onTriggered: Launcher.query = input.text
                 }
             }
         }
@@ -151,97 +161,101 @@ Item {
         Item {
             Layout.fillWidth: true
             implicitHeight: root.mode.wantedHeight
-            visible: root.view.count > 0
+            visible: root.hasResults
 
-            ListView {
+            Loader {
+                id: viewLoader
+                anchors.fill: parent
+                sourceComponent: root.view
+            }
+
+            Component {
                 id: list
 
-                readonly property bool active: root.view === list
+                ListView {
+                    clip: true
 
-                anchors.fill: parent
-                visible: count > 0
-                clip: true
+                    model: ScriptModel {
+                        values: root.mode.results
+                        objectProp: root.mode.idProp
+                    }
 
-                model: ScriptModel {
-                    values: list.active ? root.mode.results : []
+                    delegate: root.mode.delegate
+                    keyNavigationEnabled: false
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    reuseItems: true
+                    cacheBuffer: 0
+
+                    onCountChanged: if (currentIndex >= 0 && count > 0)
+                        currentIndex = Math.min(currentIndex, count - 1)
+                    else
+                        currentIndex = Math.min(root.mode.defaultIndex, count - 1)
                 }
-
-                delegate: active ? root.mode.delegate : null
-                keyNavigationEnabled: false
-                boundsBehavior: Flickable.StopAtBounds
-
-                onCountChanged: if (currentIndex >= 0 && count > 0)
-                    currentIndex = Math.min(currentIndex, count - 1)
-                else
-                    currentIndex = Math.min(root.mode.defaultIndex, count - 1)
             }
 
-            PathView {
+            Component {
                 id: carousel
 
-                readonly property bool active: root.view === carousel
+                PathView {
+                    id: pathView
 
-                anchors.fill: parent
-                visible: count > 0
-                model: active ? root.mode.results : null
-                delegate: active ? root.mode.delegate : null
-                interactive: false
-
-                pathItemCount: Math.min(count, root.mode.visibleCount)
-                preferredHighlightBegin: 0.5
-                preferredHighlightEnd: 0.5
-                highlightRangeMode: PathView.StrictlyEnforceRange
-                highlightMoveDuration: 250
-
-                path: Path {
-                    startX: 0
-                    startY: carousel.height / 2
-
-                    PathLine {
-                        x: carousel.width * 0.1
-                        y: carousel.height / 2
+                    model: ScriptModel {
+                        values: root.mode.results
+                        objectProp: root.mode.idProp
                     }
 
-                    PathLine {
-                        x: carousel.width * 0.9
-                        y: carousel.height / 2
+                    delegate: root.mode.delegate
+                    interactive: false
+
+                    pathItemCount: Math.min(count, root.mode.visibleCount)
+                    preferredHighlightBegin: 0.5
+                    preferredHighlightEnd: 0.5
+                    highlightRangeMode: PathView.StrictlyEnforceRange
+                    highlightMoveDuration: 250
+
+                    path: Path {
+                        startX: 0
+                        startY: pathView.height / 2
+
+                        PathLine {
+                            x: pathView.width
+                            y: pathView.height / 2
+                        }
                     }
 
-                    PathLine {
-                        x: carousel.width
-                        y: carousel.height / 2
-                    }
-                }
-            }
+                    WheelHandler {
+                        property real acc: 0
 
-            WheelHandler {
-                property real acc: 0
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
 
-                enabled: root.view === carousel
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                        onWheel: event => {
+                            acc += event.angleDelta.y || event.angleDelta.x;
 
-                onWheel: event => {
-                    acc += event.angleDelta.y || event.angleDelta.x;
-
-                    while (Math.abs(acc) >= 120) {
-                        root.move(acc < 0 ? "right" : "left");
-                        acc += acc < 0 ? 120 : -120;
+                            while (Math.abs(acc) >= 120) {
+                                root.move(acc < 0 ? "right" : "left");
+                                acc += acc < 0 ? 120 : -120;
+                            }
+                        }
                     }
                 }
             }
         }
 
-        StyledText {
-            visible: root.mode.results.length === 0
+        Loader {
             Layout.alignment: Qt.AlignHCenter
-            padding: Config.spacingL
-            text: root.mode.emptyText
-            color: Colors.textOnSurfaceVariant
+            active: !root.hasResults
+            visible: active
+            sourceComponent: StyledText {
+                padding: Config.spacingL
+                text: root.mode.emptyText
+                color: Colors.textOnSurfaceVariant
+            }
         }
 
         Loader {
             Layout.fillWidth: true
-            active: root.mode.footer !== null && root.view.count > 0
+            active: root.mode.footer !== null && root.hasResults
             visible: active
             sourceComponent: root.mode.footer
         }

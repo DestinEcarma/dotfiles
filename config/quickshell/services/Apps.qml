@@ -13,56 +13,65 @@ Singleton {
     readonly property real halfLifeDays: 14
     readonly property var all: DesktopEntries.applications.values.filter(e => !e.noDisplay)
 
-    function frecency(id) {
-        const u = store.usage[id];
+    readonly property var index: all.map(e => {
+        const name = (e.name ?? "").toLowerCase();
+        return {
+            e,
+            name,
+            words: name.split(/[\s\-_.]+/),
+            extra: [e.genericName ?? "", ...(e.keywords ?? [])].join(" ").toLowerCase(),
+            comment: (e.comment ?? "").toLowerCase()
+        };
+    })
 
-        if (!u)
-            return 0;
-
-        const days = (Date.now() - u.last) / 86400000;
-
-        return u.count * Math.pow(0.5, days / halfLifeDays);
+    function frecency(usage, id, now) {
+        const u = usage[id];
+        return u ? u.count * Math.pow(0.5, (now - u.last) / 86400000 / halfLifeDays) : 0;
     }
 
-    function matchScore(e, q) {
-        const name = (e.name ?? "").toLowerCase();
-
-        if (name === q)
+    function matchScore(r, q) {
+        if (r.name === q)
             return 100;
-        if (name.startsWith(q))
+        if (r.name.startsWith(q))
             return 80;
-        if (name.split(/[\s\-_.]+/).some(w => w.startsWith(q)))
+        if (r.words.some(w => w.startsWith(q)))
             return 60;
-        if (name.includes(q))
+        if (r.name.includes(q))
             return 40;
-
-        const extra = [e.genericName ?? "", ...(e.keywords ?? [])].join(" ").toLowerCase();
-
-        if (extra.includes(q))
+        if (r.extra.includes(q))
             return 20;
-        if ((e.comment ?? "").toLowerCase().includes(q))
+        if (r.comment.includes(q))
             return 10;
-
         return 0;
     }
 
     function search(query) {
         const q = query.trim().toLowerCase();
+        const usage = store.usage;
+        const now = Date.now();
+        const out = [];
 
-        if (!q)
-            return all.map(e => ({
-                        e,
-                        f: frecency(e.id)
-                    })).sort((a, b) => b.f - a.f || a.e.name.localeCompare(b.e.name)).map(r => r.e);
-
-        return all.map(e => ({
-                    e,
-                    m: matchScore(e, q),
-                    f: frecency(e.id)
-                })).filter(r => r.m > 0).map(r => ({
+        for (const r of index) {
+            const f = frecency(usage, r.e.id, now);
+            if (!q) {
+                out.push({
                     e: r.e,
-                    s: r.m + Math.log2(1 + r.f) * 5
-                })).sort((a, b) => b.s - a.s).map(r => r.e);
+                    n: r.name,
+                    s: f
+                });
+                continue;
+            }
+            const m = matchScore(r, q);
+            if (m > 0)
+                out.push({
+                    e: r.e,
+                    n: r.name,
+                    s: m + Math.log2(1 + f) * 5
+                });
+        }
+
+        out.sort((a, b) => b.s - a.s || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
+        return out.map(r => r.e);
     }
 
     function record(id) {

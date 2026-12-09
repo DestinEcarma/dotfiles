@@ -8,11 +8,12 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string cacheDir: Quickshell.cachePath("clipboard")
+    readonly property string cacheDir: Quickshell.cachePath("launcher/clipboard")
+    readonly property var cachedSet: ({})
 
-    property bool available: true
     property var entries: []
-    property var cached: ({})
+    property bool available: true
+    property bool pruned: false
 
     // ---------- list ----------
 
@@ -38,12 +39,18 @@ Singleton {
                 format: m ? m[2] : "",
                 width: m ? +m[3] : 0,
                 height: m ? +m[4] : 0,
-                file: m ? cacheDir + "/" + id + "." + m[2] : ""
+                file: m ? cacheDir + "/" + id + "." + m[2] : "",
+                hay: (m ? "image " + m[2] + " " + m[3] + "x" + m[4] + " " + m[1] : text).toLowerCase()
             });
         }
 
         entries = list;
-        prune();
+
+        if (!pruned) {
+            // NOTE: No need to reset, do this once every new shell
+            pruned = true;
+            prune();
+        }
     }
 
     function refresh() {
@@ -57,10 +64,7 @@ Singleton {
         if (words.length === 0)
             return entries;
 
-        return entries.filter(e => {
-            const hay = (e.isImage ? "image " + e.format + " " + e.width + "x" + e.height + " " + e.size : e.text).toLowerCase();
-            return words.every(w => hay.includes(w));
-        });
+        return entries.filter(e => words.every(w => e.hay.includes(w)));
     }
 
     // ---------- actions ----------
@@ -77,7 +81,7 @@ Singleton {
 
     function wipe() {
         entries = [];
-        Quickshell.execDetached(["cliphist", "wipe"]);
+        Quickshell.execDetached(["sh", "-c", 'cliphist wipe; rm -rf -- "$1"/*', "sh", cacheDir]);
     }
 
     // ---------- image cache ----------
@@ -87,9 +91,7 @@ Singleton {
     }
 
     function markCached(id) {
-        const next = Object.assign({}, cached);
-        next[id] = true;
-        cached = next;
+        cachedSet[id] = true;
     }
 
     function prune() {
@@ -113,22 +115,6 @@ Singleton {
 
     Process {
         id: pruneProc
-    }
-
-    Component {
-        id: textRunner
-
-        Process {
-            id: p
-            property string target
-            running: true
-
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    p.destroy();
-                }
-            }
-        }
     }
 
     Process {

@@ -32,6 +32,8 @@ Singleton {
     property int seq: 0
     property var currencyCache: ({})
 
+    property string lastOut: ""
+
     // ---------- qalc plumbing ----------
 
     function clean(out) {
@@ -39,7 +41,7 @@ Singleton {
     }
 
     function qalc(args, callback) {
-        runner.createObject(root, {
+        return runner.createObject(root, {
             command: ["sh", "-c", 'exec qalc "$@" 2>&1', "qalc"].concat(extraArgs, args),
             callback: callback
         });
@@ -77,13 +79,14 @@ Singleton {
     function run() {
         const id = ++seq;
 
+        // Don't kill the previous process; just ignore its result.
         qalc([" " + input], out => {
             if (id === seq)
-                parse(out);
+                apply(parseOut(out));
         });
     }
 
-    function parse(out) {
+    function parseOut(out) {
         const lines = clean(out);
         const re = /^(.*) (=|≈) (approx\.\s*)?(.+)$/;
         let idx = -1;
@@ -97,21 +100,69 @@ Singleton {
         }
 
         if (idx < 0) {
+            return {
+                ok: false,
+                text: lines.slice(0, maxTextLines).join("\n")
+            };
+        }
+
+        return {
+            ok: true,
+            expr: m[1],
+            approx: m[2] === "≈" || !!m[3],
+            value: m[4],
+            notes: lines.filter((_, i) => i !== idx).join("\n")
+        };
+    }
+
+    function apply(r) {
+        if (!r.ok) {
             ready = false;
             expr = "";
             value = "";
             approx = false;
             notes = "";
-            text = lines.slice(0, maxTextLines).join("\n");
+            text = r.text;
             return;
         }
 
-        expr = m[1];
-        approx = m[2] === "≈" || !!m[3];
-        value = m[4];
-        notes = lines.filter((_, i) => i !== idx).join("\n");
+        expr = r.expr;
+        approx = r.approx;
+        value = r.value;
+        notes = r.notes;
         text = "";
         ready = true;
+    }
+
+    function submit() {
+        const q = input;
+
+        if (q === "")
+            return;
+
+        debounce.stop();
+
+        qalc([" " + q], out => {
+            const r = parseOut(out);
+
+            if (!r.ok)
+                return;
+
+            const entry = {
+                id: Date.now(),
+                expr: r.expr,
+                value: r.value,
+                approx: r.approx,
+                date: Qt.formatDate(new Date(), "yyyy-MM-dd")
+            };
+
+            copy(entry);
+            push(entry);
+            attachRate(entry);
+
+            if (q === input)
+                apply(r);
+        });
     }
 
     // ---------- currency detection (asks qalc, no list) ----------
@@ -196,6 +247,7 @@ Singleton {
             return false;
 
         const entry = {
+            id: Date.now(),
             expr,
             value,
             approx,

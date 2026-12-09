@@ -12,13 +12,14 @@ QtObject {
     property string placeholder: "Search…"
     property string emptyText: "No results"
 
+    property string idProp: ""
     property string layout: "list"
     property int visibleCount: 7
     property int defaultIndex: 0
-    property int currentIndex: -1
-    readonly property var current: currentIndex >= 0 ? (results[currentIndex] ?? null) : null
 
-    readonly property bool active: Launcher.active && Launcher.mode === key
+    // NOTE: Closing the launcher still makes it the active mode
+    // * It get's unloaded anyway the Loader
+    readonly property bool active: (Launcher.active && Launcher.mode === key) || !Launcher.active
     readonly property string query: Launcher.query
 
     property var results: []
@@ -26,8 +27,9 @@ QtObject {
     property Component header: null
     property Component footer: null
 
+    property real rowHeight: 60
     property real wantedWidth: 480
-    property real wantedHeight: 0
+    property real wantedHeight: layout === "list" ? Math.min(results.length, visibleCount) * rowHeight : 0
 
     function accept(index) {
     }

@@ -11,22 +11,18 @@ import qs.services
 Base {
     id: root
 
+    readonly property real thumbHeight: 50
+    readonly property real thumbWidth: Math.round(thumbHeight * 16 / 9)
+
     key: "clipboard"
     prefix: ">"
     placeholder: "Search clipboard…"
     emptyText: Clipboard.available ? "Clipboard is empty" : "cliphist not found"
 
-    readonly property real rowHeight: 60
-    readonly property real thumbHeight: 50
-    readonly property real thumbWidth: Math.round(thumbHeight * 16 / 9)
-
-    results: Clipboard.search(query)
+    idProp: "id"
+    results: active ? Clipboard.search(query) : []
 
     wantedWidth: 640
-    wantedHeight: Math.min(results.length, visibleCount) * rowHeight
-
-    onActiveChanged: if (active)
-        Clipboard.refresh()
 
     function accept(index) {
         const entry = results[index];
@@ -58,6 +54,9 @@ Base {
         return false;
     }
 
+    onActiveChanged: if (active)
+        Clipboard.refresh()
+
     delegate: Component {
         Item {
             id: row
@@ -66,15 +65,22 @@ Base {
             required property int index
 
             readonly property bool selected: ListView.isCurrentItem
-            readonly property bool decoded: !!Clipboard.cached[modelData.id]
+            readonly property bool decoded: !!Clipboard.cachedSet[modelData.id]
 
             width: ListView.view.width
             height: root.rowHeight
 
-            Process {
-                running: row.modelData.isImage && !row.decoded
-                command: Clipboard.thumbCommand(row.modelData)
-                onExited: Clipboard.markCached(row.modelData.id)
+            Loader {
+                active: row.modelData.isImage && !row.decoded
+                sourceComponent: Process {
+                    running: true
+                    command: Clipboard.thumbCommand(row.modelData)
+
+                    onExited: {
+                        Clipboard.markCached(row.modelData.id);
+                        row.decoded = true;
+                    }
+                }
             }
 
             StyledRect {
@@ -90,20 +96,24 @@ Base {
                 anchors.rightMargin: Config.spacingM
                 spacing: Config.spacingM
 
-                ClippingRectangle {
-                    visible: row.modelData.isImage
+                Loader {
+                    active: row.modelData.isImage
+                    visible: active
                     Layout.preferredWidth: root.thumbWidth
                     Layout.preferredHeight: root.thumbHeight
-                    radius: Config.radiusM / 2
-                    color: "transparent"
 
-                    Image {
-                        source: row.decoded && row.modelData.isImage ? "file://" + row.modelData.file : ""
-                        anchors.fill: parent
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: false
-                        sourceSize: Qt.size(root.thumbWidth * 2, root.thumbHeight * 2)
+                    sourceComponent: ClippingRectangle {
+                        radius: Config.radiusM / 2
+                        color: "transparent"
+
+                        Image {
+                            anchors.fill: parent
+                            source: row.decoded ? "file://" + row.modelData.file : ""
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: false
+                            sourceSize: Qt.size(root.thumbWidth * 2, root.thumbHeight * 2)
+                        }
                     }
                 }
 

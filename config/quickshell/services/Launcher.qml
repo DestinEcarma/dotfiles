@@ -16,8 +16,8 @@ Singleton {
     signal closed
 
     function open(m = "apps") {
-        mode = m;
         query = "";
+        mode = m;
         active = true;
         root.opened();
     }

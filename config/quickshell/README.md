@@ -20,3 +20,4 @@ Optional:
 - [x] Add monitoring (cpu usage/cpu temp, ram)
 - [ ] Add calendar
 - [ ] Add StyledListView with animations
+- [ ] `Apps.qml` holds usage entries forever, even uninstalled apps

@@ -41,7 +41,6 @@ Singleton {
 
             property var cleanup: null
 
-            // Helper went away mid-prompt: hide the UI and drop handlers
             onConnectedChanged: {
                 if (!connected && cleanup) {
                     cleanup();

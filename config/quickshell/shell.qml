@@ -1,5 +1,3 @@
-//@ pragma UseQApplication
-
 import QtQuick
 
 import Quickshell
@@ -18,5 +16,7 @@ ShellRoot {
         BluetoothAgent;
         PolkitAgent;
         Pinentry;
+
+        Wallpapers.refresh();
     }
 }

@@ -11,14 +11,13 @@ import qs.services
 Base {
     id: root
 
-    readonly property real rowHeight: 60
-
     key: "apps"
     placeholder: "Search..."
     emptyText: "No apps found"
 
-    results: Apps.search(query)
-    wantedHeight: Math.min(results.length, visibleCount) * rowHeight
+    idProp: "id"
+
+    results: active ? results = Apps.search(query) : []
 
     function accept(index) {
         const entry = results[index];
