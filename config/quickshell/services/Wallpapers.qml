@@ -1,7 +1,6 @@
 pragma Singleton
 
 import QtQuick
-import Qt.labs.folderlistmodel
 
 import Quickshell
 import Quickshell.Io
@@ -24,23 +23,6 @@ Singleton {
 
     function urlFor(path) {
         return "file://" + path.split("/").map(encodeURIComponent).join("/");
-    }
-
-    function rebuild() {
-        const out = [];
-
-        for (let i = 0; i < model.count; i++) {
-            const path = model.get(i, "filePath");
-            const fileName = model.get(i, "fileName");
-
-            out.push({
-                path,
-                name: stripExt(fileName),
-                rel: fileName.toLowerCase()
-            });
-        }
-
-        files = out;
     }
 
     function stripExt(name) {
@@ -70,18 +52,52 @@ Singleton {
         store.current = path;
     }
 
-    FolderListModel {
-        id: model
-        folder: "file://" + root.dir
-        nameFilters: root.allExtensions.map(e => "*." + e)
-        caseSensitive: false
-        showDirs: false
-        showFiles: true
-        sortField: FolderListModel.Name
+    function refresh() {
+        scanner.running = false;
+        scanner.running = true;
+    }
 
-        onCountChanged: root.rebuild()
-        onStatusChanged: if (status === FolderListModel.Ready)
-            root.rebuild()
+    function findCommand() {
+        const args = ["find", root.dir, "-type", "f", "("];
+
+        allExtensions.forEach((ext, i) => {
+            if (i > 0)
+                args.push("-o");
+            args.push("-iname", "*." + ext);
+        });
+
+        args.push(")", "-print0");
+        return args;
+    }
+
+    Process {
+        id: scanner
+        command: root.findCommand()
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const prefix = root.dir + "/";
+                const out = [];
+
+                for (const path of text.split("\0")) {
+                    if (path === "")
+                        continue;
+
+                    const rel = path.startsWith(prefix) ? path.substring(prefix.length) : path;
+                    const fileName = rel.substring(rel.lastIndexOf("/") + 1);
+
+                    out.push({
+                        path,
+                        name: root.stripExt(fileName),
+                        rel: rel.toLowerCase()
+                    });
+                }
+
+                out.sort((a, b) => a.rel.localeCompare(b.rel));
+                root.files = out;
+            }
+        }
     }
 
     FileView {
@@ -101,5 +117,20 @@ Singleton {
             if (error === FileViewError.FileNotFound)
                 writeAdapter();
         }
+    }
+
+    Process {
+        command: ["inotifywait", "-m", "-r", "-e", "create,delete,moved_to,moved_from", root.dir]
+        running: Launcher.mode === "wallpaper" && Launcher.active
+
+        stdout: SplitParser {
+            onRead: debounce.restart()
+        }
+    }
+
+    Timer {
+        id: debounce
+        interval: 300
+        onTriggered: root.refresh()
     }
 }
