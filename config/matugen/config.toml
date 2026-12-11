@@ -11,3 +11,8 @@ output_path = "~/.config/quickshell/config/colors.json"
 [templates.gtk4]
 input_path = "~/.config/matugen/templates/gtk4.css"
 output_path = "~/.config/gtk-4.0/gtk.css"
+
+[templates.zen]
+input_path = "~/.config/matugen/templates/zen.css"
+output_path = "~/.config/matugen/generated/zen.css"
+post_hook = "bash ~/.config/matugen/scripts/zen.sh"
