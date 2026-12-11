@@ -99,14 +99,12 @@ ColumnLayout {
             id: columnContent
             width: parent.width
 
-            StyledText {
+            Caption {
                 visible: root.sorted.length === 0
                 Layout.fillWidth: true
                 Layout.bottomMargin: Config.spacingL
                 text: "No notifications"
                 horizontalAlignment: Text.AlignHCenter
-                color: Colors.textOnSurfaceVariant
-                opacity: 0.6
             }
 
             Repeater {
@@ -201,7 +199,8 @@ ColumnLayout {
                             Binding {
                                 target: notifsFlick
                                 property: "childScrolling"
-                                value: notifCard.flickInteracting
+                                value: true
+                                when: notifCard.flickInteracting
                             }
 
                             onClosed: {

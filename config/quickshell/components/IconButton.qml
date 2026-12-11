@@ -35,5 +35,6 @@ StyledRect {
 
     TapHandler {
         id: tapHandler
+        gesturePolicy: TapHandler.ReleaseWithinBounds
     }
 }

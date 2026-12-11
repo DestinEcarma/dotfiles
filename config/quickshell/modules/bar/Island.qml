@@ -25,7 +25,7 @@ StyledRect {
     readonly property bool hasPopups: Notifs.popups.length > 0
     readonly property bool exclusive: has("launcher") || has("pinentry") || has("polkit") || has("pairing") || has("psk")
 
-    readonly property list<IslandSlot> allSlots: [pinentrySlot, polkitSlot, notifSlot, ccSlot, osdSlot, launcherSlot, pairingSlot, pskSlot]
+    readonly property list<IslandSlot> allSlots: [calendarSlot, pinentrySlot, polkitSlot, notifSlot, ccSlot, osdSlot, launcherSlot, pairingSlot, pskSlot]
     readonly property list<IslandSlot> slots: allSlots.filter(s => !s.modal)
     readonly property list<IslandSlot> modalSlots: allSlots.filter(s => s.modal)
 
@@ -124,7 +124,7 @@ StyledRect {
 
     width: implicitWidth
     height: implicitHeight
-    radius: open ? Config.radiusL : idleContent.implicitHeight / 2
+    radius: open || hoverHandler.hovered ? Config.radiusL : idleContent.implicitHeight / 2
 
     Component.onCompleted: {
         implicitWidth = targetWidth;
@@ -172,6 +172,18 @@ StyledRect {
     onPskActiveChanged: setActive("psk", pskActive)
     onPolkitActiveChanged: setActive("polkit", polkitActive)
     onPinenetryActiveChanged: setActive("pinentry", pinenetryActive)
+
+    IslandSlot {
+        id: calendarSlot
+        key: "calendar"
+        priority: 0
+        temporary: true
+        allowsModal: false
+
+        content: Component {
+            Calendar {}
+        }
+    }
 
     IslandSlot {
         id: notifSlot
@@ -347,21 +359,29 @@ StyledRect {
     HoverHandler {
         id: hoverHandler
 
-        onHoveredChanged: if (hovered)
-            ccSlot.warm = true
+        onHoveredChanged: if (hovered) {
+            ccSlot.warm = true;
+
+            if (!root.open)
+                root.request("calendar");
+        } else {
+            root.release("calendar");
+            root.release("controlCenter");
+        }
     }
 
     TapHandler {
-        gesturePolicy: TapHandler.WithinBounds
-        onTapped: if (!open)
-            root.request("controlCenter")
+        onTapped: if (!root.open || root.has("calendar")) {
+            root.release("calendar");
+            root.request("controlCenter");
+        }
     }
 
     Timer {
         interval: Config.closeDelay
         running: !!root.base?.hoverKeepsOpen && !hoverHandler.hovered
 
-        onTriggered: if (root.base)
+        onTriggered: if (!root.open)
             root.release(root.base.key)
     }
 
