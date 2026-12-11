@@ -1,0 +1,70 @@
+.nautilus-window button,
+.nautilus-window splitbutton,
+.nautilus-window modelbutton,
+.nautilus-window entry,
+.nautilus-window row,
+.nautilus-pathbar {
+    border-radius: 999px;
+}
+
+.nautilus-window entry:not(:only-child),
+.nautilus-window splitbutton button:first-child,
+.nautilus-list-view header > button:first-child {
+    border-radius: 999px 0 0 999px;
+}
+
+.nautilus-window headerbar .linked > button,
+.nautilus-pathbar menubutton > button,
+.nautilus-window splitbutton menubutton:last-child > button,
+.nautilus-list-view header > button:last-child {
+    border-radius: 0 999px 999px 0;
+}
+
+.nautilus-window popover > contents,
+.nautilus-grid-view gridview > child {
+    border-radius: 24px;
+}
+
+.nautilus-window .floating-bar {
+    margin: 8px;
+    border-radius: 999px;
+}
+
+.nautilus-window list.boxed-list {
+    border-radius: 27px;
+}
+
+.nautilus-window list.boxed-list > row {
+    border-radius: 0;
+}
+
+.nautilus-window list.boxed-list > row:first-child {
+    border-top-left-radius: 27px;
+    border-top-right-radius: 27px;
+}
+
+.nautilus-window list.boxed-list > row:last-child {
+    border-bottom-left-radius: 27px;
+    border-bottom-right-radius: 27px;
+}
+
+.nautilus-window toggle-group {
+    padding: 0;
+    border-radius: 999px;
+}
+
+.nautilus-window tabboxchild,
+.nautilus-window tabboxchild tab,
+.nautilus-window toggle-group toggle {
+    border-radius: 0;
+}
+
+.nautilus-window tabbox > tabboxchild:nth-child(2),
+.nautilus-window toggle-group toggle:first-child {
+    border-radius: 999px 0 0 999px;
+}
+
+.nautilus-window tabbox > tabboxchild:nth-last-child(3),
+.nautilus-window toggle-group toggle:last-child {
+    border-radius: 0 999px 999px 0;
+}
