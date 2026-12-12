@@ -142,7 +142,17 @@ Item {
             Timer {
                 id: debounce
                 interval: 40
-                onTriggered: Launcher.query = input.text
+
+                onTriggered: {
+                    Launcher.query = input.text;
+
+                    const view = viewLoader.item;
+                    if (root.mode.layout !== "list" || view === null || root.mode.defaultIndex < 0)
+                        return;
+
+                    const target = input.text === "" ? root.mode.defaultIndex : 0;
+                    view.currentIndex = Math.min(target, view.count - 1);
+                }
             }
         }
 
