@@ -16,6 +16,10 @@ Variants {
         id: win
 
         required property ShellScreen modelData
+        readonly property HyprlandMonitor hyprMonitor: Hyprland.monitorFor(modelData)
+        readonly property bool fullscreen: hyprMonitor?.activeWorkspace?.hasFullscreen ?? false
+
+        property real reveal: island.exclusive ? 1 : 0
 
         screen: modelData
 
@@ -27,12 +31,18 @@ Variants {
         }
 
         WlrLayershell.exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.keyboardFocus: island.exclusive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.keyboardFocus: island.exclusive ? WlrKeyboardFocus.Exclusive : win.fullscreen ? WlrKeyboardFocus.None : WlrKeyboardFocus.OnDemand
+        WlrLayershell.layer: win.fullscreen || island.exclusive || reveal > 0 ? WlrLayer.Overlay : WlrLayer.Top
         color: "transparent"
-        surfaceFormat.opaque: false
 
-        mask: Region {
+        mask: win.fullscreen && !island.exclusive ? emptyRegion : regions
+
+        Region {
+            id: emptyRegion
+        }
+
+        Region {
+            id: regions
             regions: [
                 Region {
                     x: bar.x + centerContent.x + island.x
@@ -67,6 +77,8 @@ Variants {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: Config.barMargin
+            visible: !win.fullscreen || island.exclusive || win.reveal > 0
+            opacity: win.fullscreen ? win.reveal : 1
 
             Row {
                 id: leftContent
@@ -115,6 +127,11 @@ Variants {
                     id: powerButton
                 }
             }
+        }
+
+        Behavior on reveal {
+            enabled: !GameMode.enabled
+            Anim {}
         }
     }
 }
