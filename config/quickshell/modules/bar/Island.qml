@@ -204,7 +204,13 @@ StyledRect {
         hoverKeepsOpen: true
 
         content: Component {
-            ControlCenterContent {}
+            ControlCenterContent {
+                Timer {
+                    running: !root.has("controlCenter") && ccSlot.warm && !hoverHandler.hovered
+                    interval: 300000
+                    onTriggered: ccSlot.warm = false
+                }
+            }
         }
     }
 
